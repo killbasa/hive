@@ -19,5 +19,7 @@ export function parseDurationString(value: string | undefined): number | null {
 		return null;
 	}
 
-	return (hours * Time.Hour + minutes * Time.Minute + seconds * Time.Second) / 1000;
+	return (
+		(hours * Time.Hour + minutes * Time.Minute + seconds * Time.Second) / 1000
+	);
 }

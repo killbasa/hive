@@ -1,10 +1,10 @@
-import { generateApiKey } from './service.js';
-import { ApikeyGetSchema, ApikeyRefreshSchema } from './schema.js';
-import { ApikeyRevokeBody } from './body.js';
-import { db } from '../../../db/sqlite.js';
-import { apikeys, users } from '../../../db/schema.js';
-import { EmptyResponse } from '../../../lib/responses.js';
 import { eq } from 'drizzle-orm';
+import { apikeys, users } from '../../../db/schema.js';
+import { db } from '../../../db/sqlite.js';
+import { EmptyResponse } from '../../../lib/responses.js';
+import { ApikeyRevokeBody } from './body.js';
+import { ApikeyGetSchema, ApikeyRefreshSchema } from './schema.js';
+import { generateApiKey } from './service.js';
 import type { HiveRoutes } from '../../../lib/types/hive.js';
 
 export const apikeyAuthRoutes: HiveRoutes = {

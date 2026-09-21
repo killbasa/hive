@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { client } from '$lib/client';
-	import { toast } from '$lib/stores/toasts';
-	import type { FormEventHandler } from 'svelte/elements';
-	import { goto } from '$app/navigation';
 	import { debounce } from '@hive/common';
-	import { base } from '$app/paths';
-	import HiveIcon from '$lib/images/HiveIcon.svelte';
+	import HiveIcon from '#components/images/HiveIcon.svelte';
+	import { client } from '#lib/client.js';
+	import { toast } from '#lib/stores/toasts.js';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import type { FormEventHandler } from 'svelte/elements';
 
 	let exists = $state<boolean>();
 	let username = $state('');
@@ -14,7 +14,9 @@
 	let signupPassword = $state('');
 	let signupConfirmPassword = $state('');
 	let signupDisabled = $derived(
-		username === '' || signupPassword === '' || signupPassword !== signupConfirmPassword,
+		username === '' ||
+			signupPassword === '' ||
+			signupPassword !== signupConfirmPassword,
 	);
 
 	const checkUsername = debounce(async () => {
@@ -47,7 +49,7 @@
 		});
 
 		if (response.response.ok) {
-			await goto(`${base}/`);
+			await goto(resolve('/(app)'));
 		} else {
 			toast.error(response.error?.message ?? 'An error occurred');
 		}
@@ -85,9 +87,11 @@
 	<title>Login</title>
 </svelte:head>
 
-<div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/3 flex flex-col">
+<div
+	class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/3 flex flex-col"
+>
 	<div class="select-none p-2 text-3xl flex h-full items-center gap-2">
-		<HiveIcon class="h-9 w-9" />
+		<HiveIcon class="size-9" />
 		<h1>Hive</h1>
 	</div>
 

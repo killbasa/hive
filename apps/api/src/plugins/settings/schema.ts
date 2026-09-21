@@ -1,5 +1,5 @@
-import { HiveType } from '../../lib/types/typebox.js';
 import { Type } from '@fastify/type-provider-typebox';
+import { HiveType } from '../../lib/types/typebox.js';
 
 export const SettingsSchema = Type.Object({
 	cronCheckSubscriptions: HiveType.Nullable(Type.String()),

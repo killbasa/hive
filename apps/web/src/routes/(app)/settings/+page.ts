@@ -1,4 +1,4 @@
-import { client } from '$lib/client';
+import { client } from '#lib/client.js';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ fetch, depends }) => {

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { getPaginationPages, updatePage } from '$lib/navigation';
-	import { stringToNum } from '$lib/utils';
+	import { getPaginationPages, updatePage } from '#lib/navigation.js';
+	import { stringToNum } from '#lib/utils.js';
 	import { page } from '$app/state';
 
 	let {
@@ -23,7 +23,9 @@
 		});
 	}
 
-	let pageNumber = $derived<number>(stringToNum(page.url.searchParams.get('page'), 1));
+	let pageNumber = $derived<number>(
+		stringToNum(page.url.searchParams.get('page'), 1),
+	);
 	let lastPageNumber = $derived<number>(Math.ceil(total / pageSize));
 
 	let pages = $derived<(number | null)[]>(
@@ -37,6 +39,7 @@
 <nav>
 	<div class="join">
 		<button
+			type="button"
 			class="join-item btn"
 			disabled={backDisabled}
 			onclick={() => toPage(pageNumber - 1)}
@@ -46,9 +49,10 @@
 
 		{#each pages as page, i (i)}
 			{#if page === null}
-				<button class="join-item btn" disabled>...</button>
+				<button type="button" class="join-item btn" disabled>...</button>
 			{:else}
 				<button
+					type="button"
 					class="join-item btn"
 					class:btn-primary={pageNumber === page}
 					onclick={() => toPage(page)}
@@ -59,6 +63,7 @@
 		{/each}
 
 		<button
+			type="button"
 			class="join-item btn"
 			disabled={nextDisabled}
 			onclick={() => toPage(pageNumber + 1)}
@@ -69,7 +74,7 @@
 </nav>
 
 <style lang="postcss">
-	@reference "$lib/styles/tailwind.css";
+	@reference "#lib/styles/tailwind.css";
 
 	button {
 		@apply flex items-center px-4 h-10 leading-tight border border-gray-700;

@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { invalidate } from '$app/navigation';
-	import Card from '$components/Card.svelte';
-	import { client } from '$lib/client';
-	import { config } from '$lib/config';
-	import { logger } from '$lib/logger';
-	import { toast } from '$lib/stores/toasts';
-	import { HiveWebSocket } from '$lib/ws';
 	import { StatusEvent } from '@hive/common';
-	import type { DownloadStatus } from '@hive/common';
 	import { onMount } from 'svelte';
+	import Card from '#components/Card.svelte';
+	import { client } from '#lib/client.js';
+	import { config } from '#lib/config.js';
+	import { logger } from '#lib/logger.js';
+	import { toast } from '#lib/stores/toasts.js';
+	import { HiveWebSocket } from '#lib/ws.js';
+	import { invalidate } from '$app/navigation';
+	import type { DownloadStatus } from '@hive/common';
 
 	type ScanInfo = {
 		channelId: string;
@@ -72,10 +72,11 @@
 
 <svelte:head>
 	{#if scanInfo}
-		<title
-			>Scans [V: {scanInfo.videoPos}/{scanInfo.videoTotal} C:{scanInfo.channelPos -
-				1}/{scanInfo.channelTotal}]</title
-		>
+		<title>
+			Scans [V: {scanInfo.videoPos}/{scanInfo.videoTotal}
+			C:{scanInfo.channelPos -
+				1}/{scanInfo.channelTotal}]
+		</title>
 	{:else}
 		<title>Scans</title>
 	{/if}
@@ -83,13 +84,19 @@
 
 <section class="flex flex-col gap-4">
 	<Card title="Actions">
-		<button class="btn btn-success w-min text-nowrap" onclick={scan}>Scan channels</button>
+		<button
+			type="button"
+			class="btn btn-success w-min text-nowrap"
+			onclick={scan}
+		>
+			Scan channels
+		</button>
 	</Card>
 
 	<Card title="Scanning">
 		{#if scanInfo}
 			<div class="avatar">
-				<div class="mask mask-circle h-12 w-12">
+				<div class="mask mask-circle size-12">
 					<img
 						src="{config.assetsPath}/{scanInfo.channelId}/assets/avatar.jpg"
 						alt="Channel avatar"
@@ -117,8 +124,7 @@
 					class="progress progress-success"
 					value={scanInfo.videoPos}
 					max={scanInfo.videoTotal}
-				>
-				</progress>
+				></progress>
 			</div>
 		{:else}
 			None

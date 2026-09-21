@@ -1,9 +1,9 @@
-import { YtdlpVideoArgs } from './VideoArgs.js';
+import { StatusEvent, throttle } from '@hive/common';
+import { server } from '../../server.js';
+import { getVideoMetadata } from '../fs/videos.js';
 import { ytdlp, ytdlpExec } from './cli.js';
 import { YTDLP_VIDEO_PATH } from './constants.js';
-import { getVideoMetadata } from '../fs/videos.js';
-import { server } from '../../server.js';
-import { StatusEvent, throttle } from '@hive/common';
+import { YtdlpVideoArgs } from './VideoArgs.js';
 import type { YtdlpProgress } from './cli.js';
 
 export async function downloadVideoAssets(
@@ -84,7 +84,10 @@ export async function getVideoIds(channelId: string): Promise<string[]> {
 		.arg('--flat-playlist')
 		.arg('--print', 'id');
 
-	const videoIdsStr = await ytdlpExec(`https://www.youtube.com/channel/${channelId}`, args);
+	const videoIdsStr = await ytdlpExec(
+		`https://www.youtube.com/channel/${channelId}`,
+		args,
+	);
 	if (videoIdsStr === '') {
 		return [];
 	}

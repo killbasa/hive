@@ -1,9 +1,9 @@
-import { LoginBody, SignupBody } from './body.js';
-import { db } from '../../../db/sqlite.js';
-import { users } from '../../../db/schema.js';
-import { EmptyResponse, MessageResponse } from '../../../lib/responses.js';
-import { count, eq } from 'drizzle-orm';
 import { hash, verify } from 'argon2';
+import { count, eq } from 'drizzle-orm';
+import { users } from '../../../db/schema.js';
+import { db } from '../../../db/sqlite.js';
+import { EmptyResponse, MessageResponse } from '../../../lib/responses.js';
+import { LoginBody, SignupBody } from './body.js';
 import type { HiveRoutes } from '../../../lib/types/hive.js';
 
 export const credentialAuthRoutes: HiveRoutes = {

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { updatePage } from '$lib/navigation';
 	import { debounce } from '@hive/common';
-	import type { FormEventHandler } from 'svelte/elements';
+	import { updatePage } from '#lib/navigation.js';
 	import { page } from '$app/state';
+	import type { FormEventHandler } from 'svelte/elements';
 
 	let {
 		placeholder,
@@ -15,9 +15,9 @@
 	let input: HTMLInputElement;
 	let searchParam = $derived(page.url.searchParams.get('search') ?? '');
 
-	const handleFilter: FormEventHandler<HTMLInputElement> = debounce(async () => {
-		await updatePage(
-			(params) => {
+	const handleFilter: FormEventHandler<HTMLInputElement> = debounce(
+		async () => {
+			await updatePage((params) => {
 				params.delete('page');
 
 				if (searchParam === '' && params.has('search')) {
@@ -25,12 +25,12 @@
 				} else {
 					params.set('search', searchParam);
 				}
-			},
-			{ noScroll: true },
-		);
+			});
 
-		input.focus();
-	}, delay);
+			input.focus();
+		},
+		delay,
+	);
 </script>
 
 <input

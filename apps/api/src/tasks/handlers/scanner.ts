@@ -1,16 +1,26 @@
-import { db } from '../../db/sqlite.js';
+import { StatusEvent } from '@hive/common';
+import { eq } from 'drizzle-orm';
 import { channels, videos } from '../../db/schema.js';
+import { db } from '../../db/sqlite.js';
 import { getChannelMetadata } from '../../lib/fs/channels.js';
-import { indexVideo, isVideoDownloaded, moveVideoAssets } from '../../lib/fs/videos.js';
+import {
+	indexVideo,
+	isVideoDownloaded,
+	moveVideoAssets,
+} from '../../lib/fs/videos.js';
 import { formatChannelTags } from '../../lib/youtube/channels.js';
 import { downloadChannel } from '../../lib/ytdlp/channels.js';
 import { downloadVideoAssets, getVideoIds } from '../../lib/ytdlp/videos.js';
 import { server } from '../../server.js';
-import { StatusEvent } from '@hive/common';
-import { eq } from 'drizzle-orm';
-import type { ScannerDownloadChannelTask, ScannerScanChannelTask, TaskHandler } from '../types.js';
+import type {
+	ScannerDownloadChannelTask,
+	ScannerScanChannelTask,
+	TaskHandler,
+} from '../types.js';
 
-export const handleDownloadChannelTask: TaskHandler<ScannerDownloadChannelTask> = async ({ channelId }) => {
+export const handleDownloadChannelTask: TaskHandler<
+	ScannerDownloadChannelTask
+> = async ({ channelId }) => {
 	server.log.debug(`indexing channel: ${channelId}`);
 
 	await downloadChannel(channelId);
@@ -31,7 +41,9 @@ export const handleDownloadChannelTask: TaskHandler<ScannerDownloadChannelTask> 
 	server.log.info(`indexed channel: ${channelId}`);
 };
 
-export const handleChannelScanTask: TaskHandler<ScannerScanChannelTask> = async ({ channelId, position, total }) => {
+export const handleChannelScanTask: TaskHandler<
+	ScannerScanChannelTask
+> = async ({ channelId, position, total }) => {
 	server.log.info(`scanning channel videos: ${channelId}`);
 
 	const videoIds = await getVideoIds(channelId);
@@ -41,7 +53,9 @@ export const handleChannelScanTask: TaskHandler<ScannerScanChannelTask> = async 
 		columns: { id: true },
 	});
 
-	const newVideoIds = videoIds.filter((id) => !existingVideoIds.some((video) => video.id === id));
+	const newVideoIds = videoIds.filter(
+		(id) => !existingVideoIds.some((video) => video.id === id),
+	);
 
 	if (newVideoIds.length === 0) {
 		server.log.info(`no new videos found: ${channelId}`);
@@ -53,7 +67,9 @@ export const handleChannelScanTask: TaskHandler<ScannerScanChannelTask> = async 
 			const dlSuccess = await downloadVideoAssets(videoId);
 
 			if (!dlSuccess) {
-				const isDownloaded = isVideoDownloaded(channelId, videoId, { dir: 'download' });
+				const isDownloaded = isVideoDownloaded(channelId, videoId, {
+					dir: 'download',
+				});
 
 				if (!isDownloaded) {
 					server.log.error(`failed to download video assets: ${videoId}`);

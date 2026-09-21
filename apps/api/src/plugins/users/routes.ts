@@ -1,11 +1,11 @@
-import { UserExistsBody, UserPatchBody } from './body.js';
-import { UserExistsSchema, UserSchema } from './schema.js';
-import { db } from '../../db/sqlite.js';
+import { hash, verify } from 'argon2';
+import { eq } from 'drizzle-orm';
 import { users } from '../../db/schema.js';
+import { db } from '../../db/sqlite.js';
 import { EmptyResponse, MessageResponse } from '../../lib/responses.js';
 import { cookies } from '../auth/cookies.js';
-import { eq } from 'drizzle-orm';
-import { hash, verify } from 'argon2';
+import { UserExistsBody, UserPatchBody } from './body.js';
+import { UserExistsSchema, UserSchema } from './schema.js';
 import type { HiveRoutes } from '../../lib/types/hive.js';
 
 export const userRoutes: HiveRoutes = {

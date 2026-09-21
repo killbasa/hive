@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Card from '$components/Card.svelte';
-	import EmbedLinks from '$components/videos/EmbedLinks.svelte';
-	import { client } from '$lib/client';
-	import { toast } from '$lib/stores/toasts';
+	import Card from '#components/Card.svelte';
+	import EmbedLinks from '#components/videos/EmbedLinks.svelte';
+	import { client } from '#lib/client.js';
+	import { toast } from '#lib/stores/toasts.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -29,12 +29,18 @@
 	<EmbedLinks text={data.channel.description} />
 	{#if data.channel.tags.length > 0}
 		<div class="flex gap-1 flex-wrap">
-			{#each data.channel.tags as tag}
+			{#each data.channel.tags as tag, i (i)}
 				<span class="badge badge-neutral whitespace-nowrap pb-0.5">{tag}</span>
 			{/each}
 		</div>
 	{/if}
 </Card>
 <Card title="Actions">
-	<button class="btn btn-success whitespace-nowrap w-min" onclick={scan}>Scan channel</button>
+	<button
+		type="button"
+		class="btn btn-success whitespace-nowrap w-min"
+		onclick={scan}
+	>
+		Scan channel
+	</button>
 </Card>

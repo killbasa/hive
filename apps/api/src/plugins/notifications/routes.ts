@@ -13,7 +13,11 @@ export const notificationRoutes: HiveRoutes = {
 				},
 			},
 			(socket) => {
-				const handleNotif = (data: { status: 'end' | 'start'; videoId: string; title: string }): void => {
+				const handleNotif = (data: {
+					status: 'end' | 'start';
+					videoId: string;
+					title: string;
+				}): void => {
 					socket.send(JSON.stringify(data));
 				};
 

@@ -23,7 +23,12 @@ export type VideoMetadata = {
 	/** Whether this video was originally a live stream */
 	was_live: boolean;
 	/** One of "not_live", "is_live", "is_upcoming", "was_live", "post_live" (was live, but VOD is not yet processed) */
-	live_status: 'is_live' | 'is_upcoming' | 'not_live' | 'post_live' | 'was_live';
+	live_status:
+		| 'is_live'
+		| 'is_upcoming'
+		| 'not_live'
+		| 'post_live'
+		| 'was_live';
 	/** An estimate for the number of bytes */
 	filesize_approx: number;
 	/** Width of the video, if known */

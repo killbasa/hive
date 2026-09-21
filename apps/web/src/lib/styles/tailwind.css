@@ -1,6 +1,6 @@
-@import 'tailwindcss';
-@plugin 'daisyui';
-@plugin '@tailwindcss/typography';
+@import "tailwindcss";
+@plugin "daisyui";
+@plugin "@tailwindcss/typography";
 
 @layer utilities {
 	.card-tab {

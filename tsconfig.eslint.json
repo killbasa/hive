@@ -1,9 +1,0 @@
-{
-	"extends": "./tsconfig.json",
-	"compilerOptions": {
-		"allowJs": true,
-		"checkJs": true
-	},
-	"include": [".prettierrc.cjs", "eslint.config.js"],
-	"exclude": ["data", "node_modules"]
-}

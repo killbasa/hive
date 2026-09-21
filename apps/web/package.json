@@ -8,6 +8,13 @@
 	"files": [
 		"dist"
 	],
+	"imports": {
+		"#components/*": "./src/components/*",
+		"#hooks/*.js": "./src/hooks/*.js",
+		"#lib/*.js": "./src/lib/*.js",
+		"#lib/*.css": "./src/lib/*.css",
+		"#api": "./src/api.d.ts"
+	},
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
@@ -15,8 +22,8 @@
 		"start": "node --enable-source-maps dist/index.js",
 		"sync": "svelte-kit sync",
 		"check": "yarn sync && svelte-check --tsconfig ./tsconfig.json",
-		"lint": "eslint --fix",
-		"format": "prettier --write .",
+		"lint": "biome check .",
+		"lint:fix": "biome check --write .",
 		"test": "vitest --coverage --run",
 		"test:watch": "vitest --watch",
 		"openapi": "openapi-typescript ../api/openapi.json -o ./src/api.d.ts",
@@ -24,47 +31,45 @@
 		"clean": "rm -rf ./.svelte-kit ./.turbo ./dist ./node_modules"
 	},
 	"dependencies": {
-		"@fastify/static": "^9.0.0",
+		"@fastify/static": "^10.1.4",
 		"@hive/common": "workspace:^",
-		"@lucide/svelte": "^0.577.0",
-		"@sveltejs/kit": "^2.55.0",
+		"@lucide/svelte": "^1.47.0",
+		"@sveltejs/kit": "^2.70.3",
 		"cron-schedule": "^6.0.0",
 		"openapi-fetch": "^0.17.0"
 	},
 	"devDependencies": {
-		"@hive/eslint-config": "workspace:^",
-		"@sveltejs/adapter-node": "^5.5.4",
-		"@sveltejs/vite-plugin-svelte": "^7.0.0",
-		"@tailwindcss/typography": "^0.5.19",
-		"@tailwindcss/vite": "4.2.2",
-		"@types/node": "^25.5.0",
-		"@typescript-eslint/utils": "^8.57.1",
-		"@vitest/coverage-v8": "4.1.0",
-		"daisyui": "5.5.19",
-		"eslint": "9.39.4",
+		"@biomejs/biome": "2.5.12",
+		"@sveltejs/adapter-node": "^5.5.7",
+		"@sveltejs/vite-plugin-svelte": "^7.3.0",
+		"@tailwindcss/typography": "^0.5.20",
+		"@tailwindcss/vite": "4.3.3",
+		"@types/node": "^26.6.2",
+		"@vitest/coverage-v8": "5.0.1",
+		"daisyui": "5.7.43",
 		"openapi-typescript": "^7.13.0",
-		"prettier": "^3.8.1",
-		"prettier-plugin-svelte": "^3.5.1",
-		"svelte": "^5.54.0",
-		"svelte-check": "^4.4.5",
-		"tailwindcss": "4.2.2",
-		"typescript": "5.9.3",
-		"vite": "7.3.1",
-		"vitest": "^4.1.0"
+		"prettier": "^3.9.8",
+		"prettier-plugin-svelte": "^4.1.1",
+		"svelte": "^5.57.1",
+		"svelte-check": "^4.7.6",
+		"tailwindcss": "4.3.3",
+		"typescript": "6.0.3",
+		"vite": "8.3.0",
+		"vitest": "5.0.1"
 	},
 	"lint-staged": {
-		"*.{js,ts,svelte}": [
-			"eslint --fix"
+		"*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,svelte}": [
+			"biome check --write --no-errors-on-unmatched"
 		],
-		"*.{js,ts,json,html}": [
-			"prettier --write --log-level=warn \"**/*.{js,ts,json,html}\""
+		"*.{md,yml,yaml}": [
+			"prettier --write --log-level=warn \"**/*.{md,yml,yaml}\""
 		]
 	},
 	"engines": {
-		"node": "25.x"
+		"node": "26.x"
 	},
 	"packageManager": "yarn@4.13.0",
 	"volta": {
-		"node": "25.8.1"
+		"node": "26.1.0"
 	}
 }

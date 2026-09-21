@@ -6,7 +6,13 @@
 	} = $props();
 </script>
 
-<svg class={cls} viewBox="0 0 93.562508 85.419678" version="1.1" xmlns="http://www.w3.org/2000/svg">
+<svg
+	class={cls}
+	viewBox="0 0 93.562508 85.419678"
+	version="1.1"
+	xmlns="http://www.w3.org/2000/svg"
+>
+	<title>Hive Icon</title>
 	<defs />
 	<g transform="translate(-23.746451,-27.817866)">
 		<path

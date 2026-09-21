@@ -1,5 +1,5 @@
 <script lang="ts">
-	import VideoCard from '$components/videos/VideoCard.svelte';
+	import VideoCard from '#components/videos/VideoCard.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

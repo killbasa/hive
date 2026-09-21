@@ -1,5 +1,9 @@
-import { VideoDownloadStatusSchema, VideoStatusSchema, VideoTypeSchema } from './schema.js';
 import { Type } from '@fastify/type-provider-typebox';
+import {
+	VideoDownloadStatusSchema,
+	VideoStatusSchema,
+	VideoTypeSchema,
+} from './schema.js';
 
 export const VideoListGetQuery = Type.Object({
 	page: Type.Number({ minimum: 1, default: 1 }),

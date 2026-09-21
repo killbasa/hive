@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { client } from '$lib/client';
-	import { config } from '$lib/config';
-	import { Time, throttle, debounce } from '@hive/common';
-	import type { EventHandler } from 'svelte/elements';
-	import { page } from '$app/state';
-	import type { Video } from '$lib/types/videos';
+	import { debounce, Time, throttle } from '@hive/common';
 	import { getContext } from 'svelte';
+	import { client } from '#lib/client.js';
+	import { config } from '#lib/config.js';
+	import { page } from '$app/state';
+	import type { EventHandler } from 'svelte/elements';
 	import type { Writable } from 'svelte/store';
+	import type { Video } from '#lib/types/videos.js';
 
 	let {
 		video = $bindable(),
@@ -57,7 +57,7 @@
 	function setTime(value: string | number | null): void {
 		if (value === null || !element) return;
 		if (typeof value === 'string') {
-			value = Number.parseInt(value);
+			value = Number.parseInt(value, 10);
 		}
 
 		if (Number.isNaN(value)) return;

@@ -1,5 +1,5 @@
-import { client } from '$lib/client';
 import { error } from '@sveltejs/kit';
+import { client } from '#lib/client.js';
 import type { LayoutLoad } from './$types';
 
 export const load: LayoutLoad = async ({ fetch, params }) => {

@@ -1,8 +1,8 @@
+import { setTimeout } from 'node:timers';
+import { Time } from '@hive/common';
+import { server } from '../server.js';
 import { API_HOST } from './constants.js';
 import { getYtdlpGitTag, getYtdlpLocalVersion } from './ytdlp/constants.js';
-import { server } from '../server.js';
-import { Time } from '@hive/common';
-import { setTimeout } from 'node:timers';
 
 let closing = false;
 const padding = ' '.repeat(3);
@@ -55,13 +55,8 @@ export function setupGracefulShutdown(): void {
 			process.exit(1);
 		}, Time.Second * 30);
 
-		// eslint-disable-next-line no-async-promise-executor
-		await new Promise<void>(async (resolve) => {
-			await server.close();
-			await server.metrics?.destroy();
-
-			resolve();
-		});
+		await server.close();
+		await server.metrics?.destroy();
 
 		server.log.info('graceful shutdown successful');
 		process.exit(0);

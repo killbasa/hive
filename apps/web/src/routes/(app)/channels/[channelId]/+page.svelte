@@ -1,8 +1,8 @@
 <script lang="ts">
-	import Card from '$components/Card.svelte';
-	import SearchInput from '$components/inputs/SearchInput.svelte';
-	import Pagination from '$components/navigation/Pagination.svelte';
-	import VideoCard from '$components/videos/VideoCard.svelte';
+	import Card from '#components/Card.svelte';
+	import SearchInput from '#components/inputs/SearchInput.svelte';
+	import Pagination from '#components/navigation/Pagination.svelte';
+	import VideoCard from '#components/videos/VideoCard.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();

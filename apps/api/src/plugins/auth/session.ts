@@ -1,9 +1,7 @@
-/* eslint-disable @typescript-eslint/no-floating-promises */
-
 import { Redis } from 'ioredis';
-import type { RedisOptions } from 'ioredis';
 import type { SessionStore } from '@fastify/session';
 import type { Session } from 'fastify';
+import type { RedisOptions } from 'ioredis';
 
 export class RedisStore implements SessionStore {
 	private readonly client: Redis;
@@ -13,7 +11,11 @@ export class RedisStore implements SessionStore {
 		this.client = new Redis(client);
 		this.ttl = client.ttl;
 	}
-	public set(sessionId: string, session: Session, callback: (err?: Error | null) => void): void {
+	public set(
+		sessionId: string,
+		session: Session,
+		callback: (err?: Error | null) => void,
+	): void {
 		this.client.setex(
 			sessionId, //
 			Math.ceil(this.ttl / 1000),
@@ -22,7 +24,10 @@ export class RedisStore implements SessionStore {
 		);
 	}
 
-	public get(sessionId: string, callback: (err?: Error | null, result?: Session | null) => void): void {
+	public get(
+		sessionId: string,
+		callback: (err?: Error | null, result?: Session | null) => void,
+	): void {
 		this.client.get(sessionId, (err, result) => {
 			if (err) {
 				callback(err);
@@ -34,7 +39,10 @@ export class RedisStore implements SessionStore {
 		});
 	}
 
-	public destroy(sessionId: string, callback: (err?: Error | null) => void): void {
+	public destroy(
+		sessionId: string,
+		callback: (err?: Error | null) => void,
+	): void {
 		this.client.del(sessionId, callback);
 	}
 }

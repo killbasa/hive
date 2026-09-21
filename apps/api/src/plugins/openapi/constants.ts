@@ -1,7 +1,7 @@
-import { isDev } from '../../lib/constants.js';
-import { apiReferenceConfigurationSchema } from '@scalar/types/api-reference';
-import { resolve } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { isDev } from '../../lib/constants.js';
+import type { ApiReferenceConfiguration } from '@scalar/types/api-reference';
 
 export const ScalarHTML = getScalarHTML();
 export const ScalarJS = getScalarJS();
@@ -22,10 +22,10 @@ export const ScalarContentSecurityPolicies: string = [
 ].join('; ');
 
 function getScalarHTML(): string {
-	const config = apiReferenceConfigurationSchema.parse({
+	const config: Partial<ApiReferenceConfiguration> = {
 		url: '/api/reference/spec.json',
 		isEditable: false,
-	});
+	};
 
 	return `
 	<!DOCTYPE html>
@@ -52,7 +52,8 @@ function getScalarHTML(): string {
 }
 
 function getScalarJS(): string {
-	const filename = 'node_modules/@scalar/api-reference/dist/browser/standalone.js';
+	const filename =
+		'node_modules/@scalar/api-reference/dist/browser/standalone.js';
 
 	const filePaths = [
 		resolve(`${filename}`), // Container

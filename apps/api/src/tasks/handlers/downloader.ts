@@ -1,17 +1,19 @@
-import { db } from '../../db/sqlite.js';
+import { rm } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { StatusEvent } from '@hive/common';
+import { eq } from 'drizzle-orm';
 import { videos } from '../../db/schema.js';
-import { VIDEO_DL_PATH, moveVideoAssets } from '../../lib/fs/videos.js';
+import { db } from '../../db/sqlite.js';
+import { moveVideoAssets, VIDEO_DL_PATH } from '../../lib/fs/videos.js';
 import { downloadVideo } from '../../lib/ytdlp/videos.js';
 import { server } from '../../server.js';
-import { eq } from 'drizzle-orm';
-import { StatusEvent } from '@hive/common';
-import { resolve } from 'node:path';
-import { rm } from 'node:fs/promises';
 import type { DownloaderVideoTask, TaskHandler } from '../types.js';
 
 export const downloadControllers: Map<string, AbortController> = new Map();
 
-export const handleDownloadVideoTask: TaskHandler<DownloaderVideoTask> = async ({ channelId, videoId, live }) => {
+export const handleDownloadVideoTask: TaskHandler<
+	DownloaderVideoTask
+> = async ({ channelId, videoId, live }) => {
 	server.log.info(`downloading video: ${videoId} (live: ${live})`);
 
 	const controller = new AbortController();

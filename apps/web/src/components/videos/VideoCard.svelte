@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { base } from '$app/paths';
-	import { config } from '$lib/config';
-	import type { Video } from '$lib/types/videos';
+	import { config } from '#lib/config.js';
+	import { resolve } from '$app/paths';
+	import type { Video } from '#lib/types/videos.js';
 
 	let {
 		video,
@@ -15,7 +15,7 @@
 </script>
 
 <div class="card">
-	<a href="{base}/watch/{video.id}">
+	<a href={resolve('/(app)/watch/[videoId]', { videoId: video.id })}>
 		<div class="flex flex-col">
 			<img
 				src="{channelUrl}/videos/{video.id}/thumbnail.png"
@@ -34,7 +34,10 @@
 	</a>
 	<div class="p-2 flex gap-2">
 		{#if showIcon}
-			<a href="{base}/channels/{video.channelId}" class="mask mask-circle h-12 w-12 min-w-12">
+			<a
+				href={resolve('/(app)/channels/[channelId]', { channelId: video.channelId })}
+				class="mask mask-circle size-12 min-w-12"
+			>
 				<img
 					src="{config.assetsPath}/{video.channelId}/assets/avatar.jpg"
 					alt="Channel avatar"

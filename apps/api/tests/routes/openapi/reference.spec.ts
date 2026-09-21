@@ -10,6 +10,8 @@ describe('/spec.json', () => {
 
 		expect(response.statusCode).toBe(200);
 		expect(response.headers['content-type']).toBe('text/html; charset=utf-8');
-		expect(response.headers['content-security-policy']).toBe(ScalarContentSecurityPolicies);
+		expect(response.headers['content-security-policy']).toBe(
+			ScalarContentSecurityPolicies,
+		);
 	});
 });

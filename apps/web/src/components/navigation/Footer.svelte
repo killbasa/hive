@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { config } from '$lib/config';
+	import { config } from '#lib/config.js';
 </script>
 
 <div class="h-24 text-slate-50 flex justify-center items-center">

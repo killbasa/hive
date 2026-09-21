@@ -1,10 +1,10 @@
 <script lang="ts">
-	import Card from '$components/Card.svelte';
-	import ChannelAvatar from '$components/channels/ChannelAvatar.svelte';
-	import EmbedLinks from '$components/videos/EmbedLinks.svelte';
-	import ChatSidebar from '$components/videos/ChatSidebar.svelte';
-	import { setVideoContext } from '$lib/stores/video';
-	import { base } from '$app/paths';
+	import Card from '#components/Card.svelte';
+	import ChannelAvatar from '#components/channels/ChannelAvatar.svelte';
+	import ChatSidebar from '#components/videos/ChatSidebar.svelte';
+	import EmbedLinks from '#components/videos/EmbedLinks.svelte';
+	import { setVideoContext } from '#lib/stores/video.js';
+	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -18,14 +18,16 @@
 			(data.video.status === 'live' || data.video.status === 'upcoming'),
 	);
 
-	let open = $state<boolean>(false);
+	let isOpen = $state<boolean>(false);
 </script>
 
 <svelte:head>
 	<title>{data.video.title}</title>
 </svelte:head>
 
-<section class="grid grid-cols-1 xl:grid-cols-[1fr_auto] gap-4 max-w-7xl mx-auto">
+<section
+	class="grid grid-cols-1 xl:grid-cols-[1fr_auto] gap-4 max-w-7xl mx-auto"
+>
 	<div id="video-container" class="justify-center flex xl:col-start-1"></div>
 	<div class="flex flex-col gap-4 xl:col-start-1">
 		<div class="flex flex-col gap-2">
@@ -36,7 +38,11 @@
 				<div class="flex items-center gap-3">
 					<ChannelAvatar channelId={data.channel.id} />
 					<div>
-						<a href="{base}/channels/{data.channel.id}">
+						<a
+							href={resolve('/(app)/channels/[channelId]', {
+								channelId: data.channel.id,
+							})}
+						>
 							<div class="font-bold">{data.channel.name}</div>
 						</a>
 					</div>
@@ -57,11 +63,15 @@
 				</div>
 			</div>
 		</div>
-		<Card classBody="overflow-y-hidden {open ? 'h-auto' : 'h-32'}">
+		<Card classBody="overflow-y-hidden {isOpen ? 'h-auto' : 'h-32'}">
 			<EmbedLinks videoId={data.video.id} text={data.video.description} />
 			{#snippet footer()}
-				<button type="button" class="cursor-pointer" onclick={() => (open = !open)}>
-					{#if open}
+				<button
+					type="button"
+					class="cursor-pointer"
+					onclick={() => (isOpen = !isOpen)}
+				>
+					{#if isOpen}
 						Show less
 					{:else}
 						Show more

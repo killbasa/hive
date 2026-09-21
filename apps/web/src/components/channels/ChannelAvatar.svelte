@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { config } from '$lib/config';
+	import { config } from '#lib/config.js';
 
 	let {
 		channelId,
@@ -14,6 +14,9 @@
 
 <div class="avatar {rest.class ?? ''}">
 	<div class="mask mask-circle h-{size} w-{size}">
-		<img src="{config.assetsPath}/{channelId}/assets/avatar.jpg" alt="Channel avatar" />
+		<img
+			src="{config.assetsPath}/{channelId}/assets/avatar.jpg"
+			alt="Channel avatar"
+		/>
 	</div>
 </div>

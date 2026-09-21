@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/consistent-type-definitions */
-
 import 'fastify';
 import '@fastify/session';
 
@@ -8,9 +6,9 @@ import type { RegisterOptions } from 'fastify';
 import type { HiveNotifier } from '../../plugins/notifications/emitter.js';
 import type { HiveSettings } from '../../plugins/settings/service.js';
 import type { DownloaderTasks, ScannerTasks } from '../../tasks/types.js';
+import type { HiveConfig } from '../config.js';
 import type { HiveMetrics } from '../otel/MetricsClient.js';
 import type { HiveRoutes } from './hive.js';
-import type { HiveConfig } from '../config.js';
 
 declare module 'fastify' {
 	interface FastifyInstance {

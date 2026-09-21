@@ -1,8 +1,8 @@
+import { server } from '../../server.js';
+import { moveChannel } from '../fs/channels.js';
 import { YtdlpChannelArgs } from './ChannelArgs.js';
 import { ytdlp } from './cli.js';
 import { YTDLP_CHANNEL_PATH } from './constants.js';
-import { moveChannel } from '../fs/channels.js';
-import { server } from '../../server.js';
 
 export async function downloadChannel(
 	id: string,

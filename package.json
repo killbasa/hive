@@ -20,41 +20,41 @@
 		"openapi": "turbo run openapi",
 		"check": "turbo run check",
 		"lint": "turbo run lint",
-		"format": "turbo run format",
+		"lint:fix": "turbo run lint:fix",
 		"test": "turbo run test",
 		"e2e": "turbo run e2e",
 		"dry-run": "yarn openapi && yarn build && yarn check && yarn lint && yarn format && yarn test && yarn e2e"
 	},
 	"devDependencies": {
-		"@hive/eslint-config": "workspace:^",
+		"@biomejs/biome": "2.5.12",
 		"@killbasa/prettier-config": "^1.0.2",
 		"@killbasa/ts-config": "^1.0.0",
-		"@types/node": "^25.5.0",
-		"eslint": "9.39.4",
-		"lint-staged": "^16.4.0",
-		"prettier": "^3.8.1",
-		"turbo": "2.8.20",
-		"typescript": "5.9.3",
-		"vitest": "4.1.0"
+		"@types/node": "^26.6.2",
+		"lint-staged": "^17.5.1",
+		"prettier": "^3.9.8",
+		"turbo": "2.11.2",
+		"typescript": "6.0.3",
+		"vitest": "5.0.1"
 	},
 	"resolutions": {
-		"vite": "8.0.1"
+		"@sveltejs/adapter-node": "^6.0.0-next.12",
+		"@sveltejs/kit": "^3.0.0-next.27",
+		"@typescript/native-preview": "npm:typescript@^7.0.2",
+		"typescript": "npm:@typescript/typescript6@^6.0.2",
+		"vite": "8.2.2"
 	},
 	"lint-staged": {
-		"*.{js,cjs}": [
-			"eslint --fix"
+		"*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,svelte}": [
+			"biome check --write --no-errors-on-unmatched"
 		],
-		"*.{js,cjs,json,yml,yaml}": [
-			"prettier --write --log-level=warn \"**/*.{js,cjs,json,yml,yaml}\""
+		"*.{md,yml,yaml}": [
+			"prettier --write --log-level=warn \"**/*.{md,yml,yaml}\""
 		]
 	},
 	"engines": {
-		"node": "25.x"
+		"node": "26.x"
 	},
-	"packageManager": "yarn@4.13.0",
-	"volta": {
-		"node": "25.8.1"
-	},
+	"packageManager": "yarn@4.18.0",
 	"dependenciesMeta": {
 		"@swc/core": {
 			"built": true

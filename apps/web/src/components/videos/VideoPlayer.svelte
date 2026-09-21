@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { getVideoContext } from '$lib/stores/video';
-	import { onMount, setContext } from 'svelte';
-	import { page } from '$app/state';
-	import { afterNavigate } from '$app/navigation';
-	import { base } from '$app/paths';
 	import ExpandIcon from '@lucide/svelte/icons/expand';
 	import XIcon from '@lucide/svelte/icons/x';
-	import { logger } from '$lib/logger';
+	import { onMount, setContext } from 'svelte';
+	import { writable } from 'svelte/store';
+	import { logger } from '#lib/logger.js';
+	import { getVideoContext } from '#lib/stores/video.js';
+	import { afterNavigate } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import FileSource from './FileSource.svelte';
 	import YoutubeSource from './YoutubeSource.svelte';
-	import { writable } from 'svelte/store';
 
 	// TODO - appendChild can eventually be replaced with moveBefore
 	// See: https://developer.mozilla.org/en-US/docs/Web/API/Element/moveBefore
@@ -23,9 +23,10 @@
 	let currentTime = writable(0);
 	setContext('video-time', currentTime);
 
-	let isWatchPage = $derived(page.url.pathname.startsWith(`${base}/watch`));
+	let isWatchPage = $derived(page.url.pathname.startsWith('/watch'));
 	let isLivestream = $derived<boolean>(
-		$video?.type === 'stream' && ($video.status === 'live' || $video.status === 'upcoming'),
+		$video?.type === 'stream' &&
+			($video.status === 'live' || $video.status === 'upcoming'),
 	);
 
 	function closeVideo(): void {
@@ -97,17 +98,27 @@
 </script>
 
 <div
-	class="flex flex-col rounded-lg overflow-hidden z-[9999] {$video && isWatchPage //
+	class="flex flex-col rounded-lg overflow-hidden z-9999 {$video && isWatchPage //
 		? 'w-full'
-		: 'fixed bottom-2 right-2 w-[400px]'}"
+		: 'fixed bottom-2 right-2 w-100'}"
 >
 	{#if $video}
 		{#if !isWatchPage}
 			<div class="p-1 bg-slate-800 justify-end flex gap-1">
-				<a href="{base}/watch/{$video.id}" title="Expand video">
+				<a
+					href={resolve('/(app)/watch/[videoId]', {
+						videoId: $video.id,
+					})}
+					title="Expand video"
+				>
 					<ExpandIcon class="p-0.5" />
 				</a>
-				<button onclick={closeVideo} title="Close video" class="cursor-pointer">
+				<button
+					type="button"
+					onclick={closeVideo}
+					title="Close video"
+					class="cursor-pointer"
+				>
 					<XIcon />
 				</button>
 			</div>

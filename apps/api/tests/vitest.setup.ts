@@ -1,5 +1,5 @@
-import { db, initSqlite } from '../src/db/sqlite.js';
 import { users } from '../src/db/schema.js';
+import { db, initSqlite } from '../src/db/sqlite.js';
 import { routes } from '../src/routes.js';
 import { buildServer } from '../src/server.js';
 
@@ -11,7 +11,7 @@ initSqlite();
 await db
 	.insert(users)
 	.values([
-		{ name: 'test-apikey', password: 'test', apiKey: 'test' },
+		// { name: 'test-apikey', password: 'test', apikey: 'test' },
 		{ name: 'test-noapikey', password: 'test' },
 	])
 	.execute();

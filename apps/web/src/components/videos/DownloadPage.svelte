@@ -1,21 +1,21 @@
 <script lang="ts">
 	import { StatusEvent } from '@hive/common';
 	import { onMount } from 'svelte';
-	import type { DownloadProgress, DownloadStatus } from '@hive/common';
-	import Card from '$components/Card.svelte';
-	import VideoTypeBadge from '$components/videos/VideoTypeBadge.svelte';
-	import { client } from '$lib/client';
-	import { config } from '$lib/config';
-	import { toast } from '$lib/stores/toasts';
-	import { formatDuration, formatFileSize } from '$lib/utils';
-	import { HiveWebSocket } from '$lib/ws';
-	import Pagination from '$components/navigation/Pagination.svelte';
+	import Card from '#components/Card.svelte';
+	import SearchInput from '#components/inputs/SearchInput.svelte';
+	import Pagination from '#components/navigation/Pagination.svelte';
+	import VideoTypeBadge from '#components/videos/VideoTypeBadge.svelte';
+	import { client } from '#lib/client.js';
+	import { config } from '#lib/config.js';
+	import { logger } from '#lib/logger.js';
+	import { updatePage } from '#lib/navigation.js';
+	import { toast } from '#lib/stores/toasts.js';
+	import { formatDuration, formatFileSize } from '#lib/utils.js';
+	import { HiveWebSocket } from '#lib/ws.js';
 	import { invalidate } from '$app/navigation';
-	import { updatePage } from '$lib/navigation';
 	import { page } from '$app/state';
-	import { logger } from '$lib/logger';
-	import type { Video } from '$lib/types/videos';
-	import SearchInput from '$components/inputs/SearchInput.svelte';
+	import type { DownloadProgress, DownloadStatus } from '@hive/common';
+	import type { Video } from '#lib/types/videos.js';
 
 	type DownloadInfo = {
 		id: string;
@@ -111,7 +111,9 @@
 			const update: DownloadStatus = JSON.parse(event.data);
 
 			if (update.type === StatusEvent.DownloadComplete) {
-				logger.info(`download complete${downloadInfo ? ` (${downloadInfo.id})` : ''}`);
+				logger.info(
+					`download complete${downloadInfo ? ` (${downloadInfo.id})` : ''}`,
+				);
 				downloadInfo = null;
 
 				await invalidate(invalidateKey);
@@ -131,7 +133,9 @@
 			}
 
 			if (update.type === StatusEvent.DownloadCancelled) {
-				logger.info(`download cancelled${downloadInfo ? ` (${downloadInfo.id})` : ''}`);
+				logger.info(
+					`download cancelled${downloadInfo ? ` (${downloadInfo.id})` : ''}`,
+				);
 
 				downloadInfo = null;
 				toast.error('Download cancelled');
@@ -177,9 +181,15 @@
 			</a>
 			<div>
 				<span>{downloadInfo.percentage}%</span>
-				<span>({downloadInfo.progress.eta} @ {downloadInfo.progress.speed})</span>
+				<span
+					>({downloadInfo.progress.eta}
+					@ {downloadInfo.progress.speed})</span
+				>
 			</div>
-			<progress class="progress progress-success" value={downloadInfo.percentage} max="100"
+			<progress
+				class="progress progress-success"
+				value={downloadInfo.percentage}
+				max="100"
 			></progress>
 			<div class="flex gap-2">
 				<button class="btn btn-success" type="button" disabled>Resume</button>
@@ -209,8 +219,21 @@
 		<Card title="Downloads ({total})" {footer} tab>
 			<div class="justify-between flex">
 				<div class="flex gap-2">
-					<button class="btn btn-success" onclick={startDownloads}>Download</button>
-					<button class="btn btn-error" {disabled} onclick={ignore}>Ignore</button>
+					<button
+						type="button"
+						class="btn btn-success"
+						onclick={startDownloads}
+					>
+						Download
+					</button>
+					<button
+						type="button"
+						class="btn btn-error"
+						{disabled}
+						onclick={ignore}
+					>
+						Ignore
+					</button>
 				</div>
 				<div class="flex gap-4">
 					<SearchInput placeholder="Filter videos" />
@@ -220,6 +243,7 @@
 				<thead>
 					<tr>
 						<th>
+							<!-- biome-ignore lint/a11y/noLabelWithoutControl: idk -->
 							<label>
 								<input
 									type="checkbox"
@@ -239,6 +263,7 @@
 					{#each videos as video (video.id)}
 						<tr>
 							<th>
+								<!-- biome-ignore lint/a11y/noLabelWithoutControl: idk -->
 								<label>
 									<input
 										name="select-video"
@@ -296,7 +321,7 @@
 		<Card title="Ignored ({videos.length}/{total})" {footer} tab>
 			<div class="justify-between flex">
 				<div class="flex gap-2">
-					<button class="btn btn-error">Unignore</button>
+					<button type="button" class="btn btn-error">Unignore</button>
 				</div>
 				<div class="flex gap-4">
 					<SearchInput placeholder="Filter videos" />
@@ -306,6 +331,7 @@
 				<thead>
 					<tr>
 						<th>
+							<!-- biome-ignore lint/a11y/noLabelWithoutControl: idk -->
 							<label>
 								<input
 									type="checkbox"
@@ -326,6 +352,7 @@
 					{#each videos as video (video.id)}
 						<tr>
 							<th>
+								<!-- biome-ignore lint/a11y/noLabelWithoutControl: idk -->
 								<label>
 									<input
 										name="select-video"

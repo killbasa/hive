@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { toast } from '$lib/stores/toasts';
-	import { tweened } from 'svelte/motion';
 	import { linear } from 'svelte/easing';
-	import type { SvelteToastOptions } from '$lib/stores/toasts';
+	import { tweened } from 'svelte/motion';
+	import { toast } from '#lib/stores/toasts.js';
 	import type { FormEventHandler } from 'svelte/elements';
+	import type { SvelteToastOptions } from '#lib/stores/toasts.js';
 
 	let {
 		item,
@@ -15,7 +15,10 @@
 	let prev: number | undefined = next;
 	let paused: boolean = false;
 
-	const progress = tweened(item.initial, { duration: item.duration, easing: linear });
+	const progress = tweened(item.initial, {
+		duration: item.duration,
+		easing: linear,
+	});
 
 	function close() {
 		toast.pop(item.id!);
@@ -75,12 +78,14 @@
 	<div class="flex-1 my-3 mx-2">
 		{item.message}
 	</div>
-	<button class="w-8 h-full pointer-events-auto" onclick={close}>✕</button>
+	<button type="button" class="w-8 h-full pointer-events-auto" onclick={close}>
+		✕
+	</button>
 	<progress class="progress-bar" value={$progress}></progress>
 </div>
 
 <style lang="postcss">
-	@reference "$lib/styles/tailwind.css";
+	@reference "#lib/styles/tailwind.css";
 
 	.toast-item {
 		@apply w-80 flex mb-2 items-center will-change-transform rounded-lg overflow-hidden min-h-14 h-auto;

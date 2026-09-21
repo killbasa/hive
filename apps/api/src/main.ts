@@ -1,10 +1,10 @@
-import { decorate, registerSwagger, server } from './server.js';
 import { initSqlite } from './db/sqlite.js';
 import { API_HOST, DOWNLOADS_DIR, MEDIA_DIR } from './lib/constants.js';
 import { setupGracefulShutdown, startupLog } from './lib/lifecycle.js';
 import { validateDirs } from './lib/utils.js';
-import { initHandlers, initWorkers } from './tasks/loader.js';
 import { routes } from './routes.js';
+import { decorate, registerSwagger, server } from './server.js';
+import { initHandlers, initWorkers } from './tasks/loader.js';
 
 await validateDirs(DOWNLOADS_DIR, MEDIA_DIR);
 

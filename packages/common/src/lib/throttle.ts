@@ -1,4 +1,8 @@
-export function throttle<T extends (...args: any[]) => any>(fn: T, delay: number): T {
+/** biome-ignore-all lint/suspicious/noExplicitAny: magic */
+export function throttle<T extends (...args: any[]) => any>(
+	fn: T,
+	delay: number,
+): T {
 	let wait = false;
 
 	return function handle(this: unknown, ...args: Parameters<T>) {

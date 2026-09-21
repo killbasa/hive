@@ -1,6 +1,13 @@
 import { parseDurationString } from '@hive/common';
 
-const UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte', 'petabyte'];
+const UNITS = [
+	'byte',
+	'kilobyte',
+	'megabyte',
+	'gigabyte',
+	'terabyte',
+	'petabyte',
+];
 const BYTES_PER_KB = 1000;
 
 export function humanFileSize(sizeBytes: number | bigint | string): string {
@@ -27,7 +34,9 @@ export function formatLinks(text: string): string {
 	text = text.replaceAll(
 		/(?:https?:\/\/)[^\s()"]+(?:\([^\s)]*\)[^\s)]*)*[^\s,.'")]/gm,
 		(match) => {
-			links.push(`<a href="${match}" target="_blank" class="link link-primary">${match}</a>`);
+			links.push(
+				`<a href="${match}" target="_blank" class="link link-primary">${match}</a>`,
+			);
 			return `${PLACEHOLDER}${links.length - 1}`;
 		},
 	);
@@ -91,7 +100,10 @@ export function formatFileSize(value: number | null): string {
 	return humanFileSize(num);
 }
 
-export function stringToNum(value: string | null | undefined, fallback = 0): number {
+export function stringToNum(
+	value: string | null | undefined,
+	fallback = 0,
+): number {
 	if (value === undefined || value === null) {
 		return fallback;
 	}

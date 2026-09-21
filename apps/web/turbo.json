@@ -3,6 +3,7 @@
 	"extends": ["//"],
 	"tasks": {
 		"build": {
+			"passThroughEnv": ["IS_CONTAINER"],
 			"dependsOn": ["^build"],
 			"outputs": [".svelte-kit/**", "dist/**"],
 			"outputLogs": "new-only"

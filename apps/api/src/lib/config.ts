@@ -1,9 +1,9 @@
-import { isTesting } from './constants.js';
-import { z } from 'zod/v4';
+import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadEnvFile } from 'node:process';
-import { execSync } from 'node:child_process';
+import { z } from 'zod/v4';
+import { isTesting } from './constants.js';
 
 type Unvalidated<T> = {
 	[K in keyof T]: T[K] extends object ? Unvalidated<T[K]> : unknown;

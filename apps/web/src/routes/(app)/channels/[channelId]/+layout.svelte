@@ -1,23 +1,49 @@
 <script lang="ts">
-	import Card from '$components/Card.svelte';
-	import ChannelAvatar from '$components/channels/ChannelAvatar.svelte';
-	import { config } from '$lib/config';
-	import { humanFileSize } from '$lib/utils';
-	import type { LayoutProps } from './$types';
-	import { base } from '$app/paths';
+	import Card from '#components/Card.svelte';
+	import ChannelAvatar from '#components/channels/ChannelAvatar.svelte';
+	import { config } from '#lib/config.js';
+	import { humanFileSize } from '#lib/utils.js';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import type { ResolvedPathname } from '$app/types';
+	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
 
 	const channelUrl = $derived(`${config.assetsPath}/${data.channel.id}`);
 	const bannerUrl = $derived(`${channelUrl}/assets/banner.jpg`);
 
-	const tabs: { label: string; href: string }[] = $derived([
-		{ label: 'Videos', href: `${base}/channels/${data.channel.id}` },
-		{ label: 'Streams', href: `${base}/channels/${data.channel.id}/streams` },
-		{ label: 'Shorts', href: `${base}/channels/${data.channel.id}/shorts` },
-		{ label: 'About', href: `${base}/channels/${data.channel.id}/about` },
-		{ label: 'Downloads', href: `${base}/channels/${data.channel.id}/downloads` },
+	const tabs: { label: string; href: ResolvedPathname }[] = $derived([
+		{
+			label: 'Videos',
+			href: resolve('/(app)/channels/[channelId]', {
+				channelId: data.channel.id,
+			}),
+		},
+		{
+			label: 'Streams',
+			href: resolve('/(app)/channels/[channelId]/streams', {
+				channelId: data.channel.id,
+			}),
+		},
+		{
+			label: 'Shorts',
+			href: resolve('/(app)/channels/[channelId]/shorts', {
+				channelId: data.channel.id,
+			}),
+		},
+		{
+			label: 'About',
+			href: resolve('/(app)/channels/[channelId]/about', {
+				channelId: data.channel.id,
+			}),
+		},
+		{
+			label: 'Downloads',
+			href: resolve('/(app)/channels/[channelId]/downloads', {
+				channelId: data.channel.id,
+			}),
+		},
 	]);
 </script>
 
@@ -35,8 +61,10 @@
 				<div class="flex flex-col">
 					<span class="text-4xl font-bold">{data.channel.name}</span>
 					<div>
-						<span>{data.stats.videos} videos</span> •
-						<span>{data.stats.streams} streams</span> •
+						<span>{data.stats.videos} videos</span>
+						•
+						<span>{data.stats.streams} streams</span>
+						•
 						<span>{data.stats.shorts} shorts</span>
 					</div>
 					<span>{humanFileSize(data.stats.directorySize)}</span>

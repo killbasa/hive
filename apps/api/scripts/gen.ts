@@ -1,19 +1,17 @@
-/* eslint-disable @typescript-eslint/prefer-ts-expect-error */
-
-import { TypeBoxValidatorCompiler } from '@fastify/type-provider-typebox';
-import { fastify } from 'fastify';
 import { rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { TypeBoxValidatorCompiler } from '@fastify/type-provider-typebox';
+import { fastify } from 'fastify';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import type { DeepPartial } from '@hive/common';
 import type { HiveConfig } from '../src/lib/config.js';
 
 const { registerSwagger } = await import(
-	// @ts-ignore - file might not exist
+	// @ts-expect-error - file might not exist
 	'../dist/server.js'
 );
 const { routes } = await import(
-	// @ts-ignore - file might not exist
+	// @ts-expect-error - file might not exist
 	'../dist/routes.js'
 );
 

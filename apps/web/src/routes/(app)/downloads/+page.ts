@@ -1,6 +1,6 @@
-import { client } from '$lib/client';
-import { getNumberParam, getStringParam } from '$lib/navigation';
-import type { Video } from '$lib/types/videos';
+import { client } from '#lib/client.js';
+import { getNumberParam, getStringParam } from '#lib/navigation.js';
+import type { Video } from '#lib/types/videos.js';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ fetch, depends, url }) => {

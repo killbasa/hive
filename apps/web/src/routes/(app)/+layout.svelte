@@ -1,7 +1,7 @@
 <script lang="ts">
-	import Sidebar from '$components/navigation/Sidebar.svelte';
-	import VideoPlayer from '$components/videos/VideoPlayer.svelte';
-	import { initVideoContext } from '$lib/stores/video';
+	import Sidebar from '#components/navigation/Sidebar.svelte';
+	import VideoPlayer from '#components/videos/VideoPlayer.svelte';
+	import { initVideoContext } from '#lib/stores/video.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();

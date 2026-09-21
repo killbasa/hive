@@ -1,5 +1,5 @@
-import type { DeepPartial } from '@hive/common';
 import { authentication } from './authentication';
+import type { DeepPartial } from '@hive/common';
 
 const mocks = vi.hoisted(() => {
 	return {

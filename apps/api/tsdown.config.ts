@@ -1,25 +1,26 @@
-import { defineConfig } from 'tsup';
-import type { Options } from 'tsup';
+import { defineConfig } from 'tsdown';
+import type { UserConfig } from 'tsdown';
 
-const options: Options = {
-	bundle: true,
+const options: UserConfig = {
+	unbundle: false,
 	clean: true,
 	dts: false,
 	format: ['esm'],
-	keepNames: true,
 	minify: false,
 	shims: false,
-	skipNodeModulesBundle: true,
-	splitting: false,
 	sourcemap: true,
 	target: 'esnext',
 	treeshake: true,
 	outDir: 'dist',
 	tsconfig: './tsconfig.json',
-	noExternal: ['@hive/common'],
+	deps: {
+		alwaysBundle: ['@hive/common'],
+		neverBundle: true,
+	},
 	env: {
 		NODE_ENV: process.env.NODE_ENV ?? 'production',
 		TESTING: 'false',
+		// biome-ignore lint/style/noNonNullAssertion: safe
 		npm_package_version: process.env.npm_package_version!,
 		DISABLE_AUTODL: 'false',
 	},

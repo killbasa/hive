@@ -1,8 +1,8 @@
+import { Worker } from 'bullmq';
 import { scanAllChannels } from '../../plugins/videos/utils.js';
 import { server } from '../../server.js';
 import { downloadPendingVideos } from '../handlers/downloadPending.js';
 import { handleVideoStatus } from '../handlers/videoStatus.js';
-import { Worker } from 'bullmq';
 
 let internal: Worker;
 

@@ -1,6 +1,6 @@
+import { Worker } from 'bullmq';
 import { server } from '../../server.js';
 import { handleDownloadVideoTask } from '../handlers/downloader.js';
-import { Worker } from 'bullmq';
 
 let downloader: Worker;
 

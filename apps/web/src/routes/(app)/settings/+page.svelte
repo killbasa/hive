@@ -1,17 +1,17 @@
 <script lang="ts">
-	import Card from '$components/Card.svelte';
-	import CardSection from '$components/CardSection.svelte';
-	import NumberInput from '$components/inputs/NumberInput.svelte';
-	import TextInput from '$components/inputs/TextInput.svelte';
-	import { client } from '$lib/client';
-	import { toast } from '$lib/stores/toasts';
-	import CronPreview from '$components/utilities/CronPreview.svelte';
-	import type { FormEventHandler, MouseEventHandler } from 'svelte/elements';
-	import type { PageProps } from './$types';
-	import { goto, invalidate } from '$app/navigation';
-	import { base } from '$app/paths';
 	import CopyIcon from '@lucide/svelte/icons/copy';
 	import XIcon from '@lucide/svelte/icons/x';
+	import Card from '#components/Card.svelte';
+	import CardSection from '#components/CardSection.svelte';
+	import NumberInput from '#components/inputs/NumberInput.svelte';
+	import TextInput from '#components/inputs/TextInput.svelte';
+	import CronPreview from '#components/utilities/CronPreview.svelte';
+	import { client } from '#lib/client.js';
+	import { toast } from '#lib/stores/toasts.js';
+	import { goto, invalidate } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import type { FormEventHandler, MouseEventHandler } from 'svelte/elements';
+	import type { PageProps } from './$types';
 
 	type CronStore = {
 		checkSubscriptions: string | null;
@@ -82,7 +82,9 @@
 		invalidate((p) => p.pathname === `/api/auth/apikeys/`);
 	};
 
-	const handleAccountUpdate: FormEventHandler<HTMLFormElement> = async (event) => {
+	const handleAccountUpdate: FormEventHandler<HTMLFormElement> = async (
+		event,
+	) => {
 		event.preventDefault();
 
 		const response = await client.PATCH('/users/me', {
@@ -93,13 +95,15 @@
 		});
 
 		if (response.response.ok) {
-			await goto(`${base}/login`);
+			await goto(resolve('/(public)/login'));
 		} else {
 			toast.error(response.error?.message ?? 'An error occurred');
 		}
 	};
 
-	const handleScheduleUpdate: FormEventHandler<HTMLFormElement> = async (event) => {
+	const handleScheduleUpdate: FormEventHandler<HTMLFormElement> = async (
+		event,
+	) => {
 		event.preventDefault();
 
 		const { response } = await client.PATCH('/settings/', {
@@ -149,7 +153,11 @@
 		</span>
 		<span>
 			Source code:
-			<a href="https://github.com/killbasa/hive" target="_blank" class="link-primary link">
+			<a
+				href="https://github.com/killbasa/hive"
+				target="_blank"
+				class="link-primary link"
+			>
 				https://github.com/killbasa/hive
 			</a>
 		</span>
@@ -175,7 +183,11 @@
 					required
 				/>
 				<div class="flex mt-2">
-					<button class="btn btn-success" type="submit" disabled={accountUpdateDisabled}>
+					<button
+						class="btn btn-success"
+						type="submit"
+						disabled={accountUpdateDisabled}
+					>
 						Save
 					</button>
 				</div>
@@ -186,7 +198,11 @@
 	<Card title="API Keys">
 		<CardSection title="Management">
 			<div class="join">
-				<button class="btn input-bordered btn-primary" onclick={() => modal?.showModal()}>
+				<button
+					type="button"
+					class="btn input-bordered btn-primary"
+					onclick={() => modal?.showModal()}
+				>
 					Generate
 				</button>
 
@@ -196,7 +212,7 @@
 						<p class="py-4">Are you sure you want to generate a new API key?</p>
 						<div class="modal-action">
 							<form method="dialog">
-								<button class="btn">Cancel</button>
+								<button type="button" class="btn">Cancel</button>
 								<button
 									type="button"
 									class="btn btn-primary"
@@ -212,7 +228,9 @@
 				<dialog class="modal" bind:this={newApikeyModal}>
 					<div class="modal-box w-11/12 max-w-5xl">
 						<h3 class="text-lg font-bold">New API key</h3>
-						<p class="py-4">Please save this value, it will not be shown again.</p>
+						<p class="py-4">
+							Please save this value, it will not be shown again.
+						</p>
 						<div class="bg-neutral w-full p-2 flex gap-4 items-center rounded">
 							<button
 								type="button"
@@ -229,7 +247,11 @@
 						</div>
 						<div class="modal-action">
 							<form method="dialog">
-								<button class="btn btn-success" onclick={() => (apikey = '')}>
+								<button
+									type="button"
+									class="btn btn-success"
+									onclick={() => (apikey = '')}
+								>
 									OK
 								</button>
 							</form>
@@ -272,7 +294,7 @@
 										</p>
 										<div class="modal-action">
 											<form method="dialog">
-												<button class="btn">Cancel</button>
+												<button type="button" class="btn">Cancel</button>
 												<button
 													type="button"
 													class="btn btn-primary"
@@ -320,10 +342,16 @@
 						onblur={() => (cronSelector = null)}
 					/>
 				</div>
-				<CronPreview expression={cronSelector ? schedule[cronSelector] : null} />
+				<CronPreview
+					expression={cronSelector ? schedule[cronSelector] : null}
+				/>
 			</div>
 			<div class="flex mt-2">
-				<button class="btn btn-success" type="submit" disabled={scheduleUpdateDisabled}>
+				<button
+					class="btn btn-success"
+					type="submit"
+					disabled={scheduleUpdateDisabled}
+				>
 					Save
 				</button>
 			</div>
@@ -332,7 +360,11 @@
 
 	{#if import.meta.env.VITE_EXPERIMENTAL}
 		<Card title="Downloads">
-			<NumberInput id="download-limit" title="Download speed limit (KB/s)" positive />
+			<NumberInput
+				id="download-limit"
+				title="Download speed limit (KB/s)"
+				positive
+			/>
 			<div class="flex mt-2">
 				<button class="btn btn-success" type="button" disabled>Save</button>
 			</div>

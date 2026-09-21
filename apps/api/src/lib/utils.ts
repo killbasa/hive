@@ -9,7 +9,9 @@ export async function validateDirs(...dirs: string[]): Promise<void> {
 			await mkdir(dir, { recursive: true });
 		}
 
-		const canAccess = await access(dir, constants.R_OK | constants.W_OK).catch(() => null);
+		const canAccess = await access(dir, constants.R_OK | constants.W_OK).catch(
+			() => null,
+		);
 		if (canAccess === null) {
 			errors.push(`directory ${dir} does not have the correct permissions`);
 		}

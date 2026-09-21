@@ -18,7 +18,9 @@ export class HiveWebSocket extends WebSocket {
 		super.onclose = callback;
 	}
 
-	public onMessage<T>(callback: (event: MessageEvent<T>) => Awaitable<unknown>) {
+	public onMessage<T>(
+		callback: (event: MessageEvent<T>) => Awaitable<unknown>,
+	) {
 		super.onmessage = (event: MessageEvent<T>) => callback(event);
 	}
 

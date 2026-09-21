@@ -11,7 +11,9 @@ export const channels = sqliteTable(
 		name: text('name').notNull(),
 		description: text('description').notNull(),
 		tags: text('tags').notNull(),
-		updatedAt: integer('updated_at', { mode: 'timestamp' }).default(sql`CURRENT_TIMESTAMP`),
+		updatedAt: integer('updated_at', { mode: 'timestamp' }).default(
+			sql`CURRENT_TIMESTAMP`,
+		),
 	},
 	(table) => [
 		index('channel_idx').on(table.id), //
@@ -39,14 +41,26 @@ export const videos = sqliteTable(
 		description: text('description').notNull(),
 		duration: integer('duration'),
 		watchProgress: integer('watch_progress').notNull().default(0),
-		watchCompleted: integer('watch_completed', { mode: 'boolean' }).notNull().default(false),
+		watchCompleted: integer('watch_completed', { mode: 'boolean' })
+			.notNull()
+			.default(false),
 		fileSize: integer('file_size'),
 		uploadDate: integer('upload_date'),
-		type: text('type', { enum: ['unknown', 'video', 'short', 'stream'] }).notNull(),
-		status: text('status', { enum: ['unknown', 'none', 'live', 'upcoming', 'past'] }).notNull(),
-		downloadStatus: text('download_status', { enum: ['ignored', 'pending', 'done'] }).notNull(),
-		updatedAt: integer('updated_at', { mode: 'timestamp' }).default(sql`CURRENT_TIMESTAMP`),
-		membersOnly: integer('members_only', { mode: 'boolean' }).notNull().default(false),
+		type: text('type', {
+			enum: ['unknown', 'video', 'short', 'stream'],
+		}).notNull(),
+		status: text('status', {
+			enum: ['unknown', 'none', 'live', 'upcoming', 'past'],
+		}).notNull(),
+		downloadStatus: text('download_status', {
+			enum: ['ignored', 'pending', 'done'],
+		}).notNull(),
+		updatedAt: integer('updated_at', { mode: 'timestamp' }).default(
+			sql`CURRENT_TIMESTAMP`,
+		),
+		membersOnly: integer('members_only', { mode: 'boolean' })
+			.notNull()
+			.default(false),
 	},
 	(table) => [
 		index('video_idx').on(table.id), //
@@ -127,7 +141,7 @@ export const usersRelations = relations(users, ({ many }) => ({
 }));
 
 // #endregion
-// #region Users
+// #region API Keys
 
 export const apikeys = sqliteTable(
 	'apikeys',
@@ -139,7 +153,9 @@ export const apikeys = sqliteTable(
 		apikey: text('name').unique().notNull(),
 		descriptipon: text('description'),
 		expires: integer('expires', { mode: 'timestamp' }),
-		createdAt: integer('created_at', { mode: 'timestamp' }).default(sql`CURRENT_TIMESTAMP`),
+		createdAt: integer('created_at', { mode: 'timestamp' }).default(
+			sql`CURRENT_TIMESTAMP`,
+		),
 	},
 	(table) => [index('apikey_idx').on(table.id)],
 );

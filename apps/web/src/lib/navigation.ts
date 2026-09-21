@@ -5,13 +5,12 @@ export async function updatePage(
 	updater: (params: URLSearchParams) => void,
 	options?: Parameters<typeof goto>[1],
 ): Promise<void> {
-	const params = new URLSearchParams(page.url.searchParams);
+	const params = new URLSearchParams(page.url.searchParams.toString());
 
 	updater(params);
 
 	await goto(`?${params}`, {
 		replaceState: true,
-		noScroll: false,
 		...options,
 	});
 }
@@ -48,7 +47,10 @@ export function getStringParam<T extends string>(
 	return Object.values(valid).includes(value) ? value : undefined;
 }
 
-export function getPaginationPages(page: number, lastPage: number): (number | null)[] {
+export function getPaginationPages(
+	page: number,
+	lastPage: number,
+): (number | null)[] {
 	if (lastPage < 6) {
 		return Array.from({ length: lastPage }, (_, i) => i + 1);
 	}

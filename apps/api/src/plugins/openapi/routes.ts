@@ -1,4 +1,9 @@
-import { ScalarContentSecurityPolicies, ScalarFonts, ScalarHTML, ScalarJS } from './constants.js';
+import {
+	ScalarContentSecurityPolicies,
+	ScalarFonts,
+	ScalarHTML,
+	ScalarJS,
+} from './constants.js';
 import type { HiveRoutes } from '../../lib/types/hive.js';
 
 export const referenceRoutes: HiveRoutes = {

@@ -28,5 +28,10 @@ export type DownloadStatus =
 	  }
 	| { type: typeof StatusEvent.DownloadCancelled }
 	| { type: typeof StatusEvent.DownloadComplete }
-	| { type: typeof StatusEvent.DownloadUpdate; channelId: string; title: string; data: DownloadProgress }
+	| {
+			type: typeof StatusEvent.DownloadUpdate;
+			channelId: string;
+			title: string;
+			data: DownloadProgress;
+	  }
 	| { type: typeof StatusEvent.ScanComplete };

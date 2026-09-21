@@ -28,7 +28,7 @@
 
 		const next = value.getNextDates(5);
 		for (const date of next) {
-			result += timeFormatter.format(date.getTime()) + '\n';
+			result += `${timeFormatter.format(date.getTime())}\n`;
 		}
 
 		return result;
@@ -45,7 +45,9 @@
 
 <div class="flex flex-col h-full">
 	<span>Cron preview</span>
-	<div class="bg-neutral text-neutral-content rounded-md p-4 h-full overflow-x-scroll">
+	<div
+		class="bg-neutral text-neutral-content rounded-md p-4 h-full overflow-x-scroll"
+	>
 		<pre><code>{cronPreviewText(expression)}</code></pre>
 	</div>
 </div>

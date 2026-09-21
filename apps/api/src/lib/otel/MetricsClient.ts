@@ -1,8 +1,14 @@
-import { HiveGauges } from './Gauges.js';
-import { server } from '../../server.js';
-import { PrometheusExporter, PrometheusSerializer } from '@opentelemetry/exporter-prometheus';
+import {
+	PrometheusExporter,
+	PrometheusSerializer,
+} from '@opentelemetry/exporter-prometheus';
 import { metrics, resources } from '@opentelemetry/sdk-node';
-import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
+import {
+	ATTR_SERVICE_NAME,
+	ATTR_SERVICE_VERSION,
+} from '@opentelemetry/semantic-conventions';
+import { server } from '../../server.js';
+import { HiveGauges } from './Gauges.js';
 import type { Meter } from '@opentelemetry/api';
 
 export class HiveMetrics {
@@ -44,5 +50,6 @@ export class HiveMetrics {
 		return this.serializer.serialize(data.resourceMetrics);
 	}
 
-	public static readonly contentType = 'text/plain; version=0.0.4; charset=utf-8';
+	public static readonly contentType =
+		'text/plain; version=0.0.4; charset=utf-8';
 }

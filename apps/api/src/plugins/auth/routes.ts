@@ -1,7 +1,7 @@
+import { EmptyResponse } from '../../lib/responses.js';
+import { apikeyAuthRoutes } from './apikey/routes.js';
 import { cookies } from './cookies.js';
 import { credentialAuthRoutes } from './credentials/routes.js';
-import { apikeyAuthRoutes } from './apikey/routes.js';
-import { EmptyResponse } from '../../lib/responses.js';
 import type { HiveRoutes } from '../../lib/types/hive.js';
 
 export const authRoutes: HiveRoutes = {

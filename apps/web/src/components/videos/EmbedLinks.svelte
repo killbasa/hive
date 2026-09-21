@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatLinks, formatTimestamps } from '$lib/utils';
+	import { formatLinks, formatTimestamps } from '#lib/utils.js';
 
 	let {
 		text,

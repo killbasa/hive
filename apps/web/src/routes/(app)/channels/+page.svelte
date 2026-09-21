@@ -1,12 +1,12 @@
 <script lang="ts">
-	import Card from '$components/Card.svelte';
-	import TextInput from '$components/inputs/TextInput.svelte';
-	import ChannelAvatar from '$components/channels/ChannelAvatar.svelte';
-	import Pagination from '$components/navigation/Pagination.svelte';
-	import { client } from '$lib/client';
-	import { toast } from '$lib/stores/toasts';
+	import Card from '#components/Card.svelte';
+	import ChannelAvatar from '#components/channels/ChannelAvatar.svelte';
+	import TextInput from '#components/inputs/TextInput.svelte';
+	import Pagination from '#components/navigation/Pagination.svelte';
+	import { client } from '#lib/client.js';
+	import { toast } from '#lib/stores/toasts.js';
+	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
-	import { base } from '$app/paths';
 
 	let { data }: PageProps = $props();
 
@@ -45,7 +45,9 @@
 <section>
 	<Card title="Channels">
 		<div class="flex gap-2">
-			<button class="btn btn-success" onclick={toggleModal}>Add</button>
+			<button type="button" class="btn btn-success" onclick={toggleModal}>
+				Add
+			</button>
 		</div>
 		<table class="table">
 			<thead>
@@ -61,7 +63,11 @@
 							<div class="flex items-center gap-3">
 								<ChannelAvatar channelId={channel.id} />
 								<div>
-									<a href="{base}/channels/{channel.id}">
+									<a
+										href={resolve('/(app)/channels/[channelId]', {
+											channelId: channel.id
+										})}
+									>
 										<div class="font-bold">{channel.name}</div>
 									</a>
 								</div>
@@ -69,7 +75,6 @@
 						</td>
 						<td>
 							<a
-								role="button"
 								class="btn btn-primary"
 								target="_blank"
 								href="https://www.youtube.com/{channel.customUrl}"
@@ -82,7 +87,11 @@
 			</tbody>
 		</table>
 		{#snippet footer()}
-			<Pagination count={data.channels.length} total={data.total} pageSize={24} />
+			<Pagination
+				count={data.channels.length}
+				total={data.total}
+				pageSize={24}
+			/>
 		{/snippet}
 	</Card>
 
@@ -94,8 +103,12 @@
 			</div>
 			<div class="modal-action">
 				<form method="dialog">
-					<button class="btn" onclick={toggleModal}>Cancel</button>
-					<button class="btn btn-success" onclick={addChannel}>Submit</button>
+					<button type="button" class="btn" onclick={toggleModal}>
+						Cancel
+					</button>
+					<button type="button" class="btn btn-success" onclick={addChannel}>
+						Submit
+					</button>
 				</form>
 			</div>
 		</div>

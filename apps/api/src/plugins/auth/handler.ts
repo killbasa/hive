@@ -1,11 +1,15 @@
-import { verifyApiKey } from './apikey/service.js';
-import { db } from '../../db/sqlite.js';
+import { eq } from 'drizzle-orm';
 import { apikeys, users } from '../../db/schema.js';
+import { db } from '../../db/sqlite.js';
 import { server } from '../../server.js';
-import { SQL, eq } from 'drizzle-orm';
+import { verifyApiKey } from './apikey/service.js';
+import type { SQL } from 'drizzle-orm';
 import type { FastifyReply, onRequestAsyncHookHandler } from 'fastify';
 
-export const authHandler: onRequestAsyncHookHandler = async (request, reply) => {
+export const authHandler: onRequestAsyncHookHandler = async (
+	request,
+	reply,
+) => {
 	try {
 		const headerApikey = request.headers['x-api-key'];
 		if (headerApikey === undefined && request.session.get('user')) {

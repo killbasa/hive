@@ -1,7 +1,7 @@
 import { getContext, setContext } from 'svelte';
 import { writable } from 'svelte/store';
-import type { Video } from '$lib/types/videos';
 import type { Writable } from 'svelte/store';
+import type { Video } from '#lib/types/videos.js';
 
 const STORE_KEY = 'video';
 
@@ -18,7 +18,9 @@ export function setVideoContext(video: Video | null): void {
 	ctx.set(video);
 }
 
-export function initVideoContext(video: Video | null = null): Writable<Video | null> {
+export function initVideoContext(
+	video: Video | null = null,
+): Writable<Video | null> {
 	const store = writable<Video | null>(video);
 	setContext(STORE_KEY, store);
 

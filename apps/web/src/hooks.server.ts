@@ -1,7 +1,7 @@
-import { authentication } from '$hooks/authentication';
-import { authorization } from '$hooks/authorization';
 import { sequence } from '@sveltejs/kit/hooks';
-import type { ServerInit } from '@sveltejs/kit';
+import { authentication } from '#hooks/authentication.js';
+import { authorization } from '#hooks/authorization.js';
+import type { ServerInit } from '@sveltejs/kit/hooks';
 
 export const init: ServerInit = async () => {};
 

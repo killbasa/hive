@@ -1,0 +1,14 @@
+{
+	"$schema": "../../node_modules/@biomejs/biome/configuration_schema.json",
+	"extends": "//",
+	"linter": {
+		"rules": {
+			"nursery": {
+				"noSvelteLegacyConst": "error",
+				"noSvelteUnnecessaryStateWrap": "error",
+				"useSvelteRequireEachKey": "error",
+				"useTailwindShorthandClasses": "error"
+			}
+		}
+	}
+}

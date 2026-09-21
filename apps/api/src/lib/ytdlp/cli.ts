@@ -1,6 +1,6 @@
+import { exec, spawn } from 'node:child_process';
 import { server } from '../../server.js';
 import { CLI_PATH, DATA_DIR } from '../constants.js';
-import { exec, spawn } from 'node:child_process';
 import type { Awaitable } from '@hive/common';
 
 export type YtdlpProgress = {
@@ -16,7 +16,9 @@ export type YtdlpArgs = {
 	data: string[];
 };
 
-function parseDownloadProgress(data: Buffer | string): { valid: false } | { valid: true; data: YtdlpProgress } {
+function parseDownloadProgress(
+	data: Buffer | string,
+): { valid: false } | { valid: true; data: YtdlpProgress } {
 	if (typeof data !== 'string') {
 		data = data.toString().trim();
 	}
@@ -108,7 +110,10 @@ export async function ytdlp(
 	});
 }
 
-export async function ytdlpExec(urls: string[] | string, args: YtdlpArgs): Promise<string> {
+export async function ytdlpExec(
+	urls: string[] | string,
+	args: YtdlpArgs,
+): Promise<string> {
 	if (typeof urls === 'string') {
 		urls = [urls];
 	}
@@ -121,12 +126,16 @@ export async function ytdlpExec(urls: string[] | string, args: YtdlpArgs): Promi
 	server.log.debug(`yt-dlp ${args.data.join(' ')}`);
 
 	return await new Promise((resolve, reject) => {
-		exec(`${CLI_PATH} ${args.data.join(' ')}`, { cwd: DATA_DIR }, (err, stdout) => {
-			if (err) {
-				reject(err);
-			}
+		exec(
+			`${CLI_PATH} ${args.data.join(' ')}`,
+			{ cwd: DATA_DIR },
+			(err, stdout) => {
+				if (err) {
+					reject(err);
+				}
 
-			resolve(stdout);
-		});
+				resolve(stdout);
+			},
+		);
 	});
 }

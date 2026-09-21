@@ -1,22 +1,22 @@
 <script lang="ts">
-	import { base } from '$app/paths';
-	import HiveIcon from '$lib/images/HiveIcon.svelte';
-	import ListIcon from '@lucide/svelte/icons/list';
-	import TvIcon from '@lucide/svelte/icons/tv';
-	import RadarIcon from '@lucide/svelte/icons/radar';
 	import DownloadIcon from '@lucide/svelte/icons/download';
-	import GearIcon from '@lucide/svelte/icons/settings';
+	import ListIcon from '@lucide/svelte/icons/list';
 	import LogoutIcon from '@lucide/svelte/icons/log-out';
-	import { page } from '$app/state';
-	import { client } from '$lib/client';
+	import RadarIcon from '@lucide/svelte/icons/radar';
+	import GearIcon from '@lucide/svelte/icons/settings';
+	import TvIcon from '@lucide/svelte/icons/tv';
+	import HiveIcon from '#components/images/HiveIcon.svelte';
+	import { client } from '#lib/client.js';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 
 	async function logout() {
 		await client.POST('/auth/logout', {
 			headers: { 'Content-Type': null },
 		});
 
-		await goto(`${base}/login`);
+		await goto(resolve('/(public)/login'));
 	}
 </script>
 
@@ -26,8 +26,11 @@
 	<div class="flex flex-col h-full justify-between">
 		<div>
 			<div class="m-1">
-				<a class="select-none p-2 text-3xl flex h-full items-center gap-2" href="{base}/">
-					<HiveIcon class="h-9 w-9" />
+				<a
+					class="select-none p-2 text-3xl flex h-full items-center gap-2"
+					href={resolve('/(app)')}
+				>
+					<HiveIcon class="size-9" />
 					<span class="hidden lg:block">Hive</span>
 				</a>
 			</div>
@@ -37,41 +40,41 @@
 			<ul class="w-full">
 				<li>
 					<a
-						href="{base}/channels"
+						href={resolve('/(app)/channels')}
 						class="sidebar-item"
-						class:sidebar-active={page.url.pathname.startsWith(`${base}/channels`)}
+						class:sidebar-active={page.url.pathname.startsWith('/channels')}
 					>
-						<ListIcon class="h-5 w-5" />
+						<ListIcon class="size-5" />
 						<span class="hidden lg:block">Channels</span>
 					</a>
 				</li>
 				<li>
 					<a
-						href="{base}/streams"
+						href={resolve('/(app)/streams')}
 						class="sidebar-item"
-						class:sidebar-active={page.url.pathname.startsWith(`${base}/streams`)}
+						class:sidebar-active={page.url.pathname.startsWith('/streams')}
 					>
-						<TvIcon class="h-5 w-5" />
+						<TvIcon class="size-5" />
 						<span class="hidden lg:block">Streams</span>
 					</a>
 				</li>
 				<li>
 					<a
-						href="{base}/scans"
+						href={resolve('/(app)/scans')}
 						class="sidebar-item"
-						class:sidebar-active={page.url.pathname.startsWith(`${base}/scans`)}
+						class:sidebar-active={page.url.pathname.startsWith('/scans')}
 					>
-						<RadarIcon class="h-5 w-5" />
+						<RadarIcon class="size-5" />
 						<span class="hidden lg:block">Scans</span>
 					</a>
 				</li>
 				<li>
 					<a
-						href="{base}/downloads"
+						href={resolve('/(app)/downloads')}
 						class="sidebar-item"
-						class:sidebar-active={page.url.pathname.startsWith(`${base}/downloads`)}
+						class:sidebar-active={page.url.pathname.startsWith('/downloads')}
 					>
-						<DownloadIcon class="h-5 w-5" />
+						<DownloadIcon class="size-5" />
 						<span class="hidden lg:block">Downloads</span>
 					</a>
 				</li>
@@ -80,14 +83,18 @@
 
 		<ul class="w-full">
 			<li>
-				<a href="{base}/settings" class="sidebar-item">
-					<GearIcon class="h-5 w-5" />
+				<a href={resolve('/(app)/settings')} class="sidebar-item">
+					<GearIcon class="size-5" />
 					<span class="hidden lg:block">Settings</span>
 				</a>
 			</li>
 			<li>
-				<button onclick={logout} class="sidebar-item cursor-pointer w-full">
-					<LogoutIcon class="h-5 w-5" />
+				<button
+					type="button"
+					onclick={logout}
+					class="sidebar-item cursor-pointer w-full"
+				>
+					<LogoutIcon class="size-5" />
 					<span class="hidden lg:block">Sign out</span>
 				</button>
 			</li>
@@ -96,7 +103,7 @@
 </aside>
 
 <style lang="postcss">
-	@reference '$lib/styles/tailwind.css';
+	@reference "#lib/styles/tailwind.css";
 
 	ul {
 		@apply list-none p-0 m-0;

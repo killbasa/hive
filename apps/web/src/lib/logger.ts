@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
+/** biome-ignore-all lint/suspicious/noExplicitAny: logger */
 export const logger = {
 	info: (message?: any, ...optionalParams: any[]) => {
 		console.log('[hive]', message, ...optionalParams);

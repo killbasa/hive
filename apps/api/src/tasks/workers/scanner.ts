@@ -1,6 +1,9 @@
-import { server } from '../../server.js';
-import { handleChannelScanTask, handleDownloadChannelTask } from '../handlers/scanner.js';
 import { Worker } from 'bullmq';
+import { server } from '../../server.js';
+import {
+	handleChannelScanTask,
+	handleDownloadChannelTask,
+} from '../handlers/scanner.js';
 
 let scanner: Worker;
 

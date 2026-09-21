@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Video } from '$lib/types/videos';
+	import type { Video } from '#lib/types/videos.js';
 
 	let {
 		video,
@@ -15,6 +15,6 @@
 		title="YouTube Live Chat"
 		src="https://www.youtube.com/live_chat?v={video.id}&embed_domain={window.location.hostname}"
 		frameborder="0"
-		class="h-full w-full"
+		class="size-full"
 	></iframe>
 </aside>

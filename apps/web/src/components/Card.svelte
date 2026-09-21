@@ -35,7 +35,9 @@
 		</div>
 	</div>
 	{#if footer}
-		<div class="card-actions justify-center border-t py-4 mx-6 border-slate-700 {classFooter}">
+		<div
+			class="card-actions justify-center border-t py-4 mx-6 border-slate-700 {classFooter}"
+		>
 			{@render footer?.()}
 		</div>
 	{/if}

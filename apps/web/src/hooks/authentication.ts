@@ -1,24 +1,23 @@
-import { base } from '$app/paths';
 import { redirect } from '@sveltejs/kit';
-import type { Handle } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
+import type { Handle } from '@sveltejs/kit/hooks';
 
-export const authentication: Handle = async ({ event, resolve }) => {
-	const { cookies, request } = event;
-	const path = new URL(request.url).pathname;
+export const authentication: Handle = async (request) => {
+	const { cookies, route } = request.event;
 
 	const cookie = cookies.get('hive');
 
 	if (cookie === undefined) {
-		if (path === `${base}/login`) {
-			return resolve(event);
+		if (route.id === '/(public)/login') {
+			return request.resolve(request.event);
 		}
 
-		redirect(307, `${base}/login`);
+		throw redirect(307, '/(public)/login');
 	}
 
-	if (path === `${base}/login`) {
-		redirect(307, `${base}/`);
+	if (route.id === '/(public)/login') {
+		throw redirect(307, resolve('/(app)'));
 	}
 
-	return await resolve(event);
+	return await request.resolve(request.event);
 };

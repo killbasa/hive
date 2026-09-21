@@ -17,32 +17,33 @@
 	],
 	"scripts": {
 		"check": "tsc",
-		"lint": "eslint --fix",
+		"lint": "biome check .",
+		"lint:fix": "biome check --write .",
 		"format": "prettier --write .",
 		"test": "vitest --coverage --run",
 		"test:watch": "vitest --coverage",
 		"clean": "rm -rf ./.turbo ./node_modules"
 	},
 	"devDependencies": {
-		"@vitest/coverage-v8": "4.1.0",
-		"eslint": "9.39.4",
-		"eslint-config-prettier": "^10.1.8",
-		"prettier": "^3.8.1",
-		"typescript": "5.9.3",
-		"vitest": "4.1.0"
+		"@biomejs/biome": "2.5.12",
+		"@typescript/native-preview": "7.0.0-dev.20260707.2",
+		"@vitest/coverage-v8": "5.0.1",
+		"prettier": "^3.9.8",
+		"typescript": "6.0.3",
+		"vitest": "5.0.1"
 	},
 	"lint-staged": {
-		"*.{js,ts}": [
-			"eslint --fix"
+		"*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc,svelte}": [
+			"biome check --write --no-errors-on-unmatched"
 		],
-		"*.{js,ts,json}": [
-			"prettier --write --log-level=warn \"**/*.{js,ts,json}\""
+		"*.{md,yml,yaml}": [
+			"prettier --write --log-level=warn \"**/*.{md,yml,yaml}\""
 		]
 	},
 	"engines": {
-		"node": "25.x"
+		"node": "26.x"
 	},
 	"volta": {
-		"node": "25.8.1"
+		"node": "26.1.0"
 	}
 }

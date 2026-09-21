@@ -46,7 +46,6 @@ export async function du(rootPath: string): Promise<bigint> {
 		const dir = await readdir(path);
 
 		await Promise.all(
-			// eslint-disable-next-line @typescript-eslint/promise-function-async
 			dir.map((directoryItem) => {
 				return checkDir(join(path, directoryItem));
 			}),

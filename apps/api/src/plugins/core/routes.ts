@@ -1,8 +1,8 @@
+import { Type } from '@fastify/type-provider-typebox';
+import { isDev } from '../../lib/constants.js';
+import { HiveMetrics } from '../../lib/otel/MetricsClient.js';
 import { MessageResponse } from '../../lib/responses.js';
 import { getYtdlpLocalVersion } from '../../lib/ytdlp/constants.js';
-import { HiveMetrics } from '../../lib/otel/MetricsClient.js';
-import { isDev } from '../../lib/constants.js';
-import { Type } from '@fastify/type-provider-typebox';
 import type { HiveRoutes } from '../../lib/types/hive.js';
 
 export const coreRoutes: HiveRoutes = {

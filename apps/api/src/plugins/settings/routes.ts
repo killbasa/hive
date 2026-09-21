@@ -1,11 +1,11 @@
+import { EmptyResponse } from '../../lib/responses.js';
+import { server as serverCore } from '../../server.js';
+import { RepeatJobIds, setRepeatJob } from '../../tasks/handlers/repeat.js';
 import { SettingsPatchBody } from './body.js';
 import { parseCron } from './cron.js';
 import { SettingsSchema } from './schema.js';
-import { RepeatJobIds, setRepeatJob } from '../../tasks/handlers/repeat.js';
-import { EmptyResponse } from '../../lib/responses.js';
-import { server as serverCore } from '../../server.js';
-import type { HiveRoutes } from '../../lib/types/hive.js';
 import type { Static } from '@fastify/type-provider-typebox';
+import type { HiveRoutes } from '../../lib/types/hive.js';
 
 export const settingsRoutes: HiveRoutes = {
 	authenticated: (server, _, done) => {
@@ -55,7 +55,9 @@ export const settingsRoutes: HiveRoutes = {
 	},
 };
 
-async function applyCronChanges(data: Static<typeof SettingsPatchBody>): Promise<void> {
+async function applyCronChanges(
+	data: Static<typeof SettingsPatchBody>,
+): Promise<void> {
 	const {
 		cronCheckSubscriptions, //
 		cronDownloadPending,
@@ -69,7 +71,10 @@ async function applyCronChanges(data: Static<typeof SettingsPatchBody>): Promise
 			const result = parseCron(data.cronCheckSubscriptions);
 
 			if (result !== null) {
-				await setRepeatJob(RepeatJobIds.ScanChannels, data.cronCheckSubscriptions);
+				await setRepeatJob(
+					RepeatJobIds.ScanChannels,
+					data.cronCheckSubscriptions,
+				);
 			}
 		}
 	}
@@ -81,7 +86,10 @@ async function applyCronChanges(data: Static<typeof SettingsPatchBody>): Promise
 			const result = parseCron(data.cronDownloadPending);
 
 			if (result !== null) {
-				await setRepeatJob(RepeatJobIds.DownloadPending, data.cronDownloadPending);
+				await setRepeatJob(
+					RepeatJobIds.DownloadPending,
+					data.cronDownloadPending,
+				);
 			}
 		}
 	}
@@ -93,7 +101,10 @@ async function applyCronChanges(data: Static<typeof SettingsPatchBody>): Promise
 			const result = parseCron(data.cronChannelMetadata);
 
 			if (result !== null) {
-				await setRepeatJob(RepeatJobIds.ChannelMetadata, data.cronChannelMetadata);
+				await setRepeatJob(
+					RepeatJobIds.ChannelMetadata,
+					data.cronChannelMetadata,
+				);
 			}
 		}
 	}

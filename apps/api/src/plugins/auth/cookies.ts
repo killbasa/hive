@@ -1,12 +1,14 @@
+import { Time } from '@hive/common';
 import { isDev } from '../../lib/constants.js';
 import { server } from '../../server.js';
-import { Time } from '@hive/common';
 import type { CookieSerializeOptions } from '@fastify/cookie';
 
 const cookieDomain = new URL(server.config.auth.origin).hostname;
 
 export const cookies = {
-	create(options: { extendedExpiry: boolean } = { extendedExpiry: true }): CookieSerializeOptions {
+	create(
+		options: { extendedExpiry: boolean } = { extendedExpiry: true },
+	): CookieSerializeOptions {
 		const offset = options.extendedExpiry //
 			? Time.Day * 30
 			: Time.Week;

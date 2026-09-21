@@ -1,5 +1,5 @@
 ## Base ##
-FROM node:25.8.1-alpine3.23 AS base
+FROM node:26.1.0-alpine3.23 AS base
 
 # python: sqlite compilation and supervisord
 # ffmpeg: video post-processing

@@ -1,14 +1,21 @@
-import { ChannelPostBody } from './body.js';
-import { ChannelQuerySchema } from './query.js';
-import { ChanneListSchema, ChannelSchema, ChannelStatsSchema } from './schema.js';
-import { db } from '../../db/sqlite.js';
+import { Type } from '@fastify/type-provider-typebox';
+import { and, count, eq } from 'drizzle-orm';
 import { channels, videos } from '../../db/schema.js';
+import { db } from '../../db/sqlite.js';
 import { CHANNEL_PATH, isChannelDownloaded } from '../../lib/fs/channels.js';
 import { du } from '../../lib/fs/utils.js';
 import { EmptyResponse, MessageResponse } from '../../lib/responses.js';
-import { doesChannelExist, parseChannelTags } from '../../lib/youtube/channels.js';
-import { and, count, eq } from 'drizzle-orm';
-import { Type } from '@fastify/type-provider-typebox';
+import {
+	doesChannelExist,
+	parseChannelTags,
+} from '../../lib/youtube/channels.js';
+import { ChannelPostBody } from './body.js';
+import { ChannelQuerySchema } from './query.js';
+import {
+	ChanneListSchema,
+	ChannelSchema,
+	ChannelStatsSchema,
+} from './schema.js';
 import type { Static } from '@fastify/type-provider-typebox';
 import type { SQLWrapper } from 'drizzle-orm';
 import type { HiveRoutes } from '../../lib/types/hive.js';
@@ -87,7 +94,9 @@ export const channelRoutes: HiveRoutes = {
 					});
 				}
 
-				const existingJob = await server.tasks.scanner.getJob(`channel/${body.id}/download`);
+				const existingJob = await server.tasks.scanner.getJob(
+					`channel/${body.id}/download`,
+				);
 				if (existingJob !== undefined) {
 					return await reply.status(409).send({
 						message: 'Channel already queued for download',
@@ -200,21 +209,22 @@ export const channelRoutes: HiveRoutes = {
 					eq(videos.downloadStatus, 'done'),
 				];
 
-				const [videoCount, streamCount, shortCount, dirSize] = await Promise.all([
-					db
-						.select({ total: count() })
-						.from(videos)
-						.where(and(...where, eq(videos.type, 'video'))),
-					db
-						.select({ total: count() })
-						.from(videos)
-						.where(and(...where, eq(videos.type, 'stream'))),
-					db
-						.select({ total: count() })
-						.from(videos)
-						.where(and(...where, eq(videos.type, 'short'))),
-					du(CHANNEL_PATH(channelId)),
-				]);
+				const [videoCount, streamCount, shortCount, dirSize] =
+					await Promise.all([
+						db
+							.select({ total: count() })
+							.from(videos)
+							.where(and(...where, eq(videos.type, 'video'))),
+						db
+							.select({ total: count() })
+							.from(videos)
+							.where(and(...where, eq(videos.type, 'stream'))),
+						db
+							.select({ total: count() })
+							.from(videos)
+							.where(and(...where, eq(videos.type, 'short'))),
+						du(CHANNEL_PATH(channelId)),
+					]);
 
 				const stats: Static<typeof ChannelStatsSchema> = {
 					videos: videoCount[0].total,
