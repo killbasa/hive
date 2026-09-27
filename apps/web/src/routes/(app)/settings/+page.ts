@@ -1,3 +1,4 @@
+import { error } from '@sveltejs/kit';
 import { client } from '#lib/client.js';
 import type { PageLoad } from './$types';
 
@@ -11,10 +12,19 @@ export const load: PageLoad = async ({ fetch, depends }) => {
 		client.GET('/auth/apikeys/', { fetch }),
 	]);
 
+	if (
+		version.data === undefined ||
+		user.data === undefined ||
+		settings.data === undefined ||
+		apikeys.data === undefined
+	) {
+		error(500, 'Failed to load settings');
+	}
+
 	return {
-		version: version.data!,
-		user: user.data!,
-		settings: settings.data!,
-		apikeys: apikeys.data!.apikeys,
+		version: version.data,
+		user: user.data,
+		settings: settings.data,
+		apikeys: apikeys.data.apikeys,
 	};
 };

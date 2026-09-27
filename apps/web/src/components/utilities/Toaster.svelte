@@ -9,7 +9,9 @@
 
 	const video = getVideoContext();
 
-	let isWatchPage = $derived(page.url.pathname.startsWith('/watch'));
+	let isWatchPage = $derived(
+		page.route.id?.startsWith('/(app)/watch') ?? false,
+	);
 	let minimizedStyle = $derived.by(() => {
 		if (isWatchPage || !$video) {
 			return 'bottom-4';

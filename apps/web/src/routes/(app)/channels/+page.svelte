@@ -5,6 +5,7 @@
 	import Pagination from '#components/navigation/Pagination.svelte';
 	import { client } from '#lib/client.js';
 	import { toast } from '#lib/stores/toasts.js';
+	import { invalidate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 
@@ -23,6 +24,8 @@
 		if (response.ok) {
 			channelId = '';
 			toast.success('Channel added');
+
+			await invalidate('state:channels');
 		} else if (response.status === 409) {
 			toast.error('Channel already exists');
 		} else if (response.status === 404) {
@@ -61,7 +64,7 @@
 					<tr>
 						<td>
 							<div class="flex items-center gap-3">
-								<ChannelAvatar channelId={channel.id} />
+								<ChannelAvatar channelId={channel.id} class="size-12" />
 								<div>
 									<a
 										href={resolve('/(app)/channels/[channelId]', {
@@ -87,11 +90,7 @@
 			</tbody>
 		</table>
 		{#snippet footer()}
-			<Pagination
-				count={data.channels.length}
-				total={data.total}
-				pageSize={24}
-			/>
+			<Pagination count={data.channels.length} total={data.total} />
 		{/snippet}
 	</Card>
 

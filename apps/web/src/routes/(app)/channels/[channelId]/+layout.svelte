@@ -57,7 +57,7 @@
 
 		<div class="flex flex-col">
 			<div class="flex">
-				<ChannelAvatar channelId={data.channel.id} size={24} class="mr-4" />
+				<ChannelAvatar channelId={data.channel.id} class="mr-4 size-24" />
 				<div class="flex flex-col">
 					<span class="text-4xl font-bold">{data.channel.name}</span>
 					<div>

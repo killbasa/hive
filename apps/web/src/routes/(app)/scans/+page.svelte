@@ -74,8 +74,7 @@
 	{#if scanInfo}
 		<title>
 			Scans [V: {scanInfo.videoPos}/{scanInfo.videoTotal}
-			C:{scanInfo.channelPos -
-				1}/{scanInfo.channelTotal}]
+			C:{scanInfo.channelPos}/{scanInfo.channelTotal}]
 		</title>
 	{:else}
 		<title>Scans</title>
@@ -111,10 +110,10 @@
 				{scanInfo.channelId}
 			</a>
 			<div>
-				<span>{scanInfo.channelPos - 1} / {scanInfo.channelTotal}</span>
+				<span>{scanInfo.channelPos} / {scanInfo.channelTotal}</span>
 				<progress
 					class="progress progress-success"
-					value={scanInfo.channelPos - 1}
+					value={scanInfo.channelPos}
 					max={scanInfo.channelTotal}
 				></progress>
 			</div>

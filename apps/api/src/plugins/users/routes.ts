@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { users } from '../../db/schema.js';
 import { db } from '../../db/sqlite.js';
 import { EmptyResponse, MessageResponse } from '../../lib/responses.js';
-import { cookies } from '../auth/cookies.js';
+import { clearSessionCookie } from '../auth/cookies.js';
 import { UserExistsBody, UserPatchBody } from './body.js';
 import { UserExistsSchema, UserSchema } from './schema.js';
 import type { HiveRoutes } from '../../lib/types/hive.js';
@@ -85,10 +85,10 @@ export const userRoutes: HiveRoutes = {
 					.where(eq(users.name, request.session.user.name))
 					.execute();
 
-				const cookie = cookies.delete();
+				await request.session.destroy();
 
 				await reply //
-					.clearCookie(server.config.auth.cookie, cookie)
+					.clearCookie(server.config.auth.cookie, clearSessionCookie)
 					.code(204)
 					.send();
 			},

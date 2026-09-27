@@ -75,6 +75,7 @@ export class YtdlpVideoArgs implements YtdlpArgs {
 		const etaStr = '%(progress._eta_str)s';
 
 		this.data.push(
+			'--newline',
 			'--progress-template', //
 			`{"status":"${statusStr}","id":"${idStr}","percentage":"${percentStr}","total":"${totalStr}","speed":"${speedStr}","eta":"${etaStr}"}`,
 		);

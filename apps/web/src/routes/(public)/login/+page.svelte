@@ -103,6 +103,7 @@
 			class="input input-bordered focus:input-primary mt-4 mb-2"
 			bind:value={username}
 			oninput={checkUsername}
+			autocomplete="off"
 		/>
 
 		{#if exists === true}

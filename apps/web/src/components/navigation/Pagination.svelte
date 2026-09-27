@@ -1,15 +1,16 @@
 <script lang="ts">
+	import { PAGE_SIZE } from '@hive/common';
 	import { getPaginationPages, updatePage } from '#lib/navigation.js';
 	import { stringToNum } from '#lib/utils.js';
 	import { page } from '$app/state';
 
 	let {
 		count,
-		pageSize,
+		pageSize = PAGE_SIZE,
 		total,
 	}: {
 		count: number;
-		pageSize: number;
+		pageSize?: number;
 		total: number;
 	} = $props();
 
@@ -33,7 +34,9 @@
 	);
 
 	let backDisabled = $derived<boolean>(pageNumber === 1);
-	let nextDisabled = $derived<boolean>(count === 0 || total % count === 0);
+	let nextDisabled = $derived<boolean>(
+		count === 0 || pageNumber >= lastPageNumber,
+	);
 </script>
 
 <nav>

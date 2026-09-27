@@ -23,7 +23,9 @@
 	let currentTime = writable(0);
 	setContext('video-time', currentTime);
 
-	let isWatchPage = $derived(page.url.pathname.startsWith('/watch'));
+	let isWatchPage = $derived(
+		page.route.id?.startsWith('/(app)/watch') ?? false,
+	);
 	let isLivestream = $derived<boolean>(
 		$video?.type === 'stream' &&
 			($video.status === 'live' || $video.status === 'upcoming'),

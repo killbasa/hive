@@ -83,23 +83,6 @@ export const downloadsRoutes: HiveRoutes = {
 			},
 		);
 
-		server.get(
-			'/stats', //
-			{
-				schema: {
-					tags: ['Downloads'],
-					security: [{ apikey: ['x-api-key'] }],
-				},
-			},
-			() => {
-				return {
-					rate: '',
-					queue: 0,
-					timeLeft: 0,
-				};
-			},
-		);
-
 		done();
 	},
 };

@@ -1,5 +1,5 @@
 ## Base ##
-FROM node:26.1.0-alpine3.23 AS base
+FROM node:26.9.0-alpine3.24 AS base
 
 # python: sqlite compilation and supervisord
 # ffmpeg: video post-processing
@@ -7,10 +7,10 @@ FROM node:26.1.0-alpine3.23 AS base
 # supervisor: run multiple processes in a container
 RUN apk update --no-cache && \
 	apk add --no-cache \
-		python3=3.12.12-r0 \
-		ffmpeg=6.1.2-r2 \
-		nginx=1.28.0-r3 \
-		supervisor=4.2.5-r5
+		python3=3.14.7-r1 \
+		ffmpeg=8.1.2-r0 \
+		nginx=1.30.4-r1 \
+		supervisor=4.3.0-r1
 
 ## Dependencies ##
 FROM alpine@sha256:4b7ce07002c69e8f3d704a9c5d6fd3053be500b7f1c69fc0d80990c2ad8dd412 AS dependencies

@@ -1,4 +1,5 @@
 import { Type } from '@fastify/type-provider-typebox';
+import { PAGE_SIZE } from '@hive/common';
 import { and, count, eq } from 'drizzle-orm';
 import { channels, videos } from '../../db/schema.js';
 import { db } from '../../db/sqlite.js';
@@ -37,12 +38,12 @@ export const channelRoutes: HiveRoutes = {
 			},
 			async (request, reply): Promise<void> => {
 				const { query } = request;
-				query.limit ??= 24;
+				query.limit ??= PAGE_SIZE;
 
 				const [result, countRes] = await Promise.all([
 					db.query.channels.findMany({
-						limit: 24,
-						offset: (request.query.page - 1) * query.limit,
+						limit: query.limit,
+						offset: (query.page - 1) * query.limit,
 					}),
 					db.select({ total: count() }).from(channels),
 				]);

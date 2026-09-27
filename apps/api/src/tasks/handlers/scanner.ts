@@ -23,7 +23,11 @@ export const handleDownloadChannelTask: TaskHandler<
 > = async ({ channelId }) => {
 	server.log.debug(`indexing channel: ${channelId}`);
 
-	await downloadChannel(channelId);
+	const result = await downloadChannel(channelId);
+	if (result.status !== 'ok') {
+		throw new Error(`failed to download channel: ${channelId}`);
+	}
+
 	const metadata = await getChannelMetadata(channelId);
 
 	await db
@@ -46,6 +50,29 @@ export const handleChannelScanTask: TaskHandler<
 > = async ({ channelId, position, total }) => {
 	server.log.info(`scanning channel videos: ${channelId}`);
 
+	const isLastChannel = position + 1 >= total;
+	const completeScan = (): void => {
+		if (isLastChannel) {
+			server.notifications.emit('status', {
+				type: StatusEvent.ScanComplete,
+			});
+		}
+	};
+
+	try {
+		await scanChannel(channelId, position, total);
+	} finally {
+		completeScan();
+	}
+
+	server.log.info(`scanned channel videos: ${channelId}`);
+};
+
+async function scanChannel(
+	channelId: string,
+	position: number,
+	total: number,
+): Promise<void> {
 	const videoIds = await getVideoIds(channelId);
 
 	const existingVideoIds = await db.query.videos.findMany({
@@ -64,9 +91,9 @@ export const handleChannelScanTask: TaskHandler<
 
 	try {
 		for (const [index, videoId] of newVideoIds.entries()) {
-			const dlSuccess = await downloadVideoAssets(videoId);
+			const dlResult = await downloadVideoAssets(videoId);
 
-			if (!dlSuccess) {
+			if (dlResult.status !== 'ok') {
 				const isDownloaded = isVideoDownloaded(channelId, videoId, {
 					dir: 'download',
 				});
@@ -94,14 +121,8 @@ export const handleChannelScanTask: TaskHandler<
 				videoTotal: newVideoIds.length,
 			});
 		}
-
-		server.notifications.emit('status', {
-			type: StatusEvent.ScanComplete,
-		});
 	} catch (err) {
 		// TODO improve error message
 		server.log.error(err);
 	}
-
-	server.log.info(`scanned channel videos: ${channelId}`);
-};
+}

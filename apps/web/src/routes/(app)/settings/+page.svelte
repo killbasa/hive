@@ -53,11 +53,11 @@
 	const generateApikey: MouseEventHandler<HTMLButtonElement> = async () => {
 		const response = await client.POST('/auth/apikeys/refresh');
 
-		if (response.error) {
+		if (response.data === undefined) {
 			toast.error('Failed to generate API key');
 		} else {
 			toast.success('API key generated');
-			apikey = response.data!.apikey;
+			apikey = response.data.apikey;
 		}
 
 		modal?.close();

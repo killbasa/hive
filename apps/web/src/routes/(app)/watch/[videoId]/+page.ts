@@ -1,3 +1,4 @@
+import { error } from '@sveltejs/kit';
 import { client } from '#lib/client.js';
 import type { PageLoad } from './$types';
 
@@ -9,7 +10,11 @@ export const load: PageLoad = async ({ fetch, params }) => {
 		},
 	});
 
-	const video = response.data!;
+	// TODO - Should be able to handle arbitrary streams that aren't in the db
+	const video = response.data;
+	if (video === undefined) {
+		error(404, 'Video not found');
+	}
 
 	const channel = await client.GET('/channels/{channelId}', {
 		fetch,
@@ -18,9 +23,12 @@ export const load: PageLoad = async ({ fetch, params }) => {
 		},
 	});
 
-	// TODO - Should be able to handle null for arbitrary streams that aren't in db, maybe?
+	if (channel.data === undefined) {
+		error(404, 'Channel not found');
+	}
+
 	return {
 		video,
-		channel: channel.data!,
+		channel: channel.data,
 	};
 };

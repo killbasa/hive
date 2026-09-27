@@ -8,11 +8,11 @@ import type { HiveConfig } from '../src/lib/config.js';
 
 const { registerSwagger } = await import(
 	// @ts-expect-error - file might not exist
-	'../dist/server.js'
+	'../dist/server.mjs'
 );
 const { routes } = await import(
 	// @ts-expect-error - file might not exist
-	'../dist/routes.js'
+	'../dist/routes.mjs'
 );
 
 const server = fastify({
@@ -37,7 +37,12 @@ await writeFile('openapi.json', JSON.stringify(doc, null, 2));
 
 await server.close();
 
-await rm(resolve('dist/routes.js'));
-await rm(resolve('dist/routes.js.map'));
-await rm(resolve('dist/server.js'));
-await rm(resolve('dist/server.js.map'));
+// force: these only exist when the dev build emitted them
+await Promise.all(
+	[
+		'dist/routes.mjs',
+		'dist/routes.mjs.map',
+		'dist/server.mjs',
+		'dist/server.mjs.map',
+	].map((file) => rm(resolve(file), { force: true })),
+);

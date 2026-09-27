@@ -21,13 +21,14 @@ export async function initScannerWorker(): Promise<void> {
 						await handleChannelScanTask(task.data);
 						return;
 					}
+					default: {
+						throw new Error(`Unknown task: ${task.name}`);
+					}
 				}
 			} catch (err) {
-				// TODO improve error message
 				server.log.error(err);
+				throw err;
 			}
-
-			throw new Error(`Unknown task: ${task.name}`);
 		},
 		{
 			connection: {

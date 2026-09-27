@@ -4,12 +4,12 @@ import { getVideoMetadata } from '../fs/videos.js';
 import { ytdlp, ytdlpExec } from './cli.js';
 import { YTDLP_VIDEO_PATH } from './constants.js';
 import { YtdlpVideoArgs } from './VideoArgs.js';
-import type { YtdlpProgress } from './cli.js';
+import type { YtdlpProgress, YtdlpResult } from './cli.js';
 
 export async function downloadVideoAssets(
 	videoId: string, //
 	options?: { live: boolean; controller?: AbortController },
-): Promise<boolean> {
+): Promise<YtdlpResult> {
 	const args = new YtdlpVideoArgs()
 		.saveJson()
 		.saveThumbnail()
@@ -22,8 +22,8 @@ export async function downloadVideoAssets(
 		`https://youtube.com/watch?v=${videoId}`,
 		args,
 		{
-			onError: (data) => {
-				server.log.error(data.toString());
+			onError: (line) => {
+				server.log.error(line);
 			},
 		},
 		options?.controller?.signal,
@@ -34,7 +34,7 @@ export async function downloadVideo(
 	channelId: string, //
 	videoId: string,
 	options?: { live: boolean; controller?: AbortController },
-): Promise<boolean> {
+): Promise<YtdlpResult> {
 	const args = new YtdlpVideoArgs() //
 		.downloadArchive(channelId)
 		.format('bestvideo[vcodec*=avc1]+bestaudio[acodec*=mp4a]/mp4')
@@ -71,8 +71,8 @@ export async function downloadVideo(
 			onUpdate: (data) => {
 				emitUpdate(data);
 			},
-			onError: (data) => {
-				server.log.error(data.toString());
+			onError: (line) => {
+				server.log.error(line);
 			},
 		},
 		options?.controller?.signal,

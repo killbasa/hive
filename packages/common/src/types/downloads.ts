@@ -12,6 +12,7 @@ export const StatusEvent = {
 	DownloadComplete: 'DownloadComplete',
 	DownloadUpdate: 'DownloadUpdate',
 	DownloadCancelled: 'DownloadCancelled',
+	DownloadFailed: 'DownloadFailed',
 	ScanComplete: 'ScanComplete',
 	ScanUpdate: 'ScanUpdate',
 } as const;
@@ -27,6 +28,13 @@ export type DownloadStatus =
 			videoTotal: number;
 	  }
 	| { type: typeof StatusEvent.DownloadCancelled }
+	| {
+			type: typeof StatusEvent.DownloadFailed;
+			channelId: string;
+			videoId: string;
+			title: string;
+			reason: string;
+	  }
 	| { type: typeof StatusEvent.DownloadComplete }
 	| {
 			type: typeof StatusEvent.DownloadUpdate;

@@ -42,7 +42,7 @@
 					<a
 						href={resolve('/(app)/channels')}
 						class="sidebar-item"
-						class:sidebar-active={page.url.pathname.startsWith('/channels')}
+						class:sidebar-active={page.route.id?.startsWith('/(app)/channels')}
 					>
 						<ListIcon class="size-5" />
 						<span class="hidden lg:block">Channels</span>
@@ -52,7 +52,7 @@
 					<a
 						href={resolve('/(app)/streams')}
 						class="sidebar-item"
-						class:sidebar-active={page.url.pathname.startsWith('/streams')}
+						class:sidebar-active={page.route.id?.startsWith('/(app)/streams')}
 					>
 						<TvIcon class="size-5" />
 						<span class="hidden lg:block">Streams</span>
@@ -62,7 +62,7 @@
 					<a
 						href={resolve('/(app)/scans')}
 						class="sidebar-item"
-						class:sidebar-active={page.url.pathname.startsWith('/scans')}
+						class:sidebar-active={page.route.id?.startsWith('/(app)/scans')}
 					>
 						<RadarIcon class="size-5" />
 						<span class="hidden lg:block">Scans</span>
@@ -72,7 +72,7 @@
 					<a
 						href={resolve('/(app)/downloads')}
 						class="sidebar-item"
-						class:sidebar-active={page.url.pathname.startsWith('/downloads')}
+						class:sidebar-active={page.route.id?.startsWith('/(app)/downloads')}
 					>
 						<DownloadIcon class="size-5" />
 						<span class="hidden lg:block">Downloads</span>

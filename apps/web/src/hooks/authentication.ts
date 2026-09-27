@@ -12,7 +12,7 @@ export const authentication: Handle = async (request) => {
 			return request.resolve(request.event);
 		}
 
-		throw redirect(307, '/(public)/login');
+		throw redirect(307, resolve('/(public)/login'));
 	}
 
 	if (route.id === '/(public)/login') {

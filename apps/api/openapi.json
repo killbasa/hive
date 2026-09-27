@@ -1848,21 +1848,6 @@
 				}
 			}
 		},
-		"/downloads/stats": {
-			"get": {
-				"tags": ["Downloads"],
-				"security": [
-					{
-						"apikey": ["x-api-key"]
-					}
-				],
-				"responses": {
-					"200": {
-						"description": "Default Response"
-					}
-				}
-			}
-		},
 		"/notifications/": {
 			"get": {
 				"tags": ["Websockets"],

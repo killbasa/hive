@@ -46,3 +46,32 @@ export class RedisStore implements SessionStore {
 		this.client.del(sessionId, callback);
 	}
 }
+
+export class MemoryStore implements SessionStore {
+	private readonly sessions = new Map<string, string>();
+
+	public set(
+		sessionId: string,
+		session: Session,
+		callback: (err?: Error | null) => void,
+	): void {
+		this.sessions.set(sessionId, JSON.stringify(session));
+		callback(null);
+	}
+
+	public get(
+		sessionId: string,
+		callback: (err?: Error | null, result?: Session | null) => void,
+	): void {
+		const result = this.sessions.get(sessionId);
+		callback(null, result === undefined ? null : JSON.parse(result));
+	}
+
+	public destroy(
+		sessionId: string,
+		callback: (err?: Error | null) => void,
+	): void {
+		this.sessions.delete(sessionId);
+		callback(null);
+	}
+}

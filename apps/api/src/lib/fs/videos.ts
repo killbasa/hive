@@ -76,9 +76,10 @@ export async function moveVideoAssets(
 ): Promise<boolean> {
 	const source = VIDEO_DL_PATH(channelId, videoId);
 	const target = VIDEO_PATH(channelId, videoId);
-	const assets = await readdir(source);
 
 	try {
+		const assets = await readdir(source);
+
 		await mkdir(target, { recursive: true });
 
 		await Promise.all(

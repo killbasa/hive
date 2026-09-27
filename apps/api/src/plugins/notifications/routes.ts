@@ -26,8 +26,6 @@ export const notificationRoutes: HiveRoutes = {
 				socket.on('close', () => {
 					server.notifications.off('livestream', handleNotif);
 				});
-
-				socket.send('Connected');
 			},
 		);
 

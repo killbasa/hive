@@ -1,6 +1,6 @@
 import { EmptyResponse } from '../../lib/responses.js';
 import { apikeyAuthRoutes } from './apikey/routes.js';
-import { cookies } from './cookies.js';
+import { clearSessionCookie } from './cookies.js';
 import { credentialAuthRoutes } from './credentials/routes.js';
 import type { HiveRoutes } from '../../lib/types/hive.js';
 
@@ -43,11 +43,11 @@ export const authRoutes: HiveRoutes = {
 					},
 				},
 			},
-			async (_, reply): Promise<void> => {
-				const cookie = cookies.delete();
+			async (request, reply): Promise<void> => {
+				await request.session.destroy();
 
 				await reply //
-					.clearCookie(server.config.auth.cookie, cookie)
+					.clearCookie(server.config.auth.cookie, clearSessionCookie)
 					.code(200)
 					.send();
 			},

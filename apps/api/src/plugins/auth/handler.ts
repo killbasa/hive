@@ -4,7 +4,7 @@ import { db } from '../../db/sqlite.js';
 import { server } from '../../server.js';
 import { verifyApiKey } from './apikey/service.js';
 import type { SQL } from 'drizzle-orm';
-import type { FastifyReply, onRequestAsyncHookHandler } from 'fastify';
+import type { onRequestAsyncHookHandler } from 'fastify';
 
 export const authHandler: onRequestAsyncHookHandler = async (
 	request,
@@ -20,8 +20,13 @@ export const authHandler: onRequestAsyncHookHandler = async (
 			return await reply.code(401).send();
 		}
 
+		const where = await checkApikey(headerApikey);
+		if (where === null) {
+			return await reply.code(401).send();
+		}
+
 		const user = await db.query.users.findFirst({
-			where: await checkApikey(reply, headerApikey),
+			where,
 			columns: {
 				id: true,
 				name: true,
@@ -42,10 +47,10 @@ export const authHandler: onRequestAsyncHookHandler = async (
 	}
 };
 
-async function checkApikey(reply: FastifyReply, apikey: string): Promise<SQL> {
+async function checkApikey(apikey: string): Promise<SQL | null> {
 	const keyId = apikey.split('.').at(1);
 	if (!keyId) {
-		return await reply.code(401).send();
+		return null;
 	}
 
 	const storedApikey = await db.query.apikeys.findFirst({
@@ -57,12 +62,12 @@ async function checkApikey(reply: FastifyReply, apikey: string): Promise<SQL> {
 		},
 	});
 	if (storedApikey === undefined) {
-		return await reply.code(401).send();
+		return null;
 	}
 
 	const isValid = verifyApiKey(apikey, storedApikey.apikey);
 	if (!isValid) {
-		return await reply.code(401).send();
+		return null;
 	}
 
 	return eq(users.id, storedApikey.userId);

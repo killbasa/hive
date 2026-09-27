@@ -1,3 +1,4 @@
+import { PAGE_SIZE } from '@hive/common';
 import { and, count, eq, inArray, like, ne } from 'drizzle-orm';
 import { videos } from '../../db/schema.js';
 import { db } from '../../db/sqlite.js';
@@ -26,7 +27,7 @@ export const videoRoutes: HiveRoutes = {
 			},
 			async (request, reply): Promise<void> => {
 				const { query } = request;
-				query.limit ??= 24;
+				query.limit ??= PAGE_SIZE;
 
 				const whereArgs: (SQLWrapper | undefined)[] = [
 					ne(videos.status, 'unknown'), //

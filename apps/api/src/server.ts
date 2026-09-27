@@ -11,8 +11,9 @@ import Fastify from 'fastify';
 import { loadConfig } from './lib/config.js';
 import { isDev, isTesting } from './lib/constants.js';
 import { HiveMetrics } from './lib/otel/MetricsClient.js';
+import { sessionCookie } from './plugins/auth/cookies.js';
 import { authHandler } from './plugins/auth/handler.js';
-import { RedisStore } from './plugins/auth/session.js';
+import { MemoryStore, RedisStore } from './plugins/auth/session.js';
 import { HiveNotifier } from './plugins/notifications/emitter.js';
 import { HiveSettings } from './plugins/settings/service.js';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
@@ -62,21 +63,18 @@ export async function buildServer(): Promise<FastifyInstance> {
 		secret: config.auth.secret,
 		saveUninitialized: false,
 		cookieName: config.auth.cookie,
-		cookie: {
-			secure: 'auto',
-			sameSite: 'strict',
-			path: '/',
-			maxAge: Time.Day * 30, // 30 days
-		},
-		store: new RedisStore({
-			host: config.redis.host,
-			port: config.redis.port,
-			password: config.redis.password,
-			ttl: Time.Day * 30,
-			keyPrefix: 'hive:session:',
-			enableAutoPipelining: true,
-			lazyConnect: true,
-		}),
+		cookie: sessionCookie,
+		store: isTesting
+			? new MemoryStore()
+			: new RedisStore({
+					host: config.redis.host,
+					port: config.redis.port,
+					password: config.redis.password,
+					ttl: Time.Day * 30,
+					keyPrefix: 'hive:session:',
+					enableAutoPipelining: true,
+					lazyConnect: true,
+				}),
 	});
 
 	await server.register(FastifyCors, {

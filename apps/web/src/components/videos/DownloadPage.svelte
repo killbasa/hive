@@ -132,6 +132,14 @@
 				return;
 			}
 
+			if (update.type === StatusEvent.DownloadFailed) {
+				logger.error(`download failed (${update.videoId}): ${update.reason}`);
+
+				downloadInfo = null;
+				toast.error(`Failed to download "${update.title}"`);
+				return;
+			}
+
 			if (update.type === StatusEvent.DownloadCancelled) {
 				logger.info(
 					`download cancelled${downloadInfo ? ` (${downloadInfo.id})` : ''}`,
@@ -158,7 +166,7 @@
 </svelte:head>
 
 {#snippet footer()}
-	<Pagination count={videos.length} {total} pageSize={24} />
+	<Pagination count={videos.length} {total} />
 {/snippet}
 
 <section class="flex flex-col gap-4">

@@ -36,7 +36,7 @@
 			</h2>
 			<div class="flex justify-between">
 				<div class="flex items-center gap-3">
-					<ChannelAvatar channelId={data.channel.id} />
+					<ChannelAvatar channelId={data.channel.id} class="size-12" />
 					<div>
 						<a
 							href={resolve('/(app)/channels/[channelId]', {
