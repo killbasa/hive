@@ -7,8 +7,8 @@
 	"type": "module",
 	"files": [
 		"db",
-		"dist/main.js",
-		"dist/main.js.map",
+		"dist/main.mjs",
+		"dist/main.mjs.map",
 		"static"
 	],
 	"scripts": {

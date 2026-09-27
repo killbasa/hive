@@ -4,7 +4,13 @@
 **/bin/
 **/data/
 **/node_modules/
-apps/cli/
+**/dist/
+**/.svelte-kit/
+**/.turbo/
+.yarn/cache/
+.yarn/install-state.gz
+apps/cli/*
+!apps/cli/package.json
 output/
 .editorconfig
 .gitattributes

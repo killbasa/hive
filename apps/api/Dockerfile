@@ -15,7 +15,7 @@ RUN apk update --no-cache && \
 ## Dependencies ##
 FROM alpine@sha256:4b7ce07002c69e8f3d704a9c5d6fd3053be500b7f1c69fc0d80990c2ad8dd412 AS dependencies
 
-RUN wget -q https://github.com/yt-dlp/yt-dlp/releases/download/2025.11.12/yt-dlp \
+RUN wget -q https://github.com/yt-dlp/yt-dlp/releases/download/2026.08.19/yt-dlp \
 		-O /tmp/yt-dlp && \
 	chmod +x /tmp/yt-dlp
 
@@ -24,26 +24,34 @@ FROM base AS builder
 
 WORKDIR /temp
 
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
-
 # If there's no sqlite pre-built binary, we need to build it
 RUN apk add --no-cache \
-	build-base=0.5-r3
+	build-base=0.5-r4
 
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.json ./
+# Node 25+ images ship without yarn or corepack, so run the release pinned in .yarnrc.yml
+COPY .yarnrc.yml ./
+COPY .yarn/releases ./.yarn/releases/
+RUN ln -s "/temp/$(sed -n 's/^yarnPath: //p' .yarnrc.yml)" /usr/local/bin/yarn
+
+COPY package.json yarn.lock tsconfig.json ./
 COPY apps/api ./apps/api/
 COPY apps/web ./apps/web/
+# The CLI isn't built here, but its manifest keeps the lockfile's workspace list intact
+COPY apps/cli/package.json ./apps/cli/
 COPY packages ./packages/
 
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-	corepack enable pnpm && \
-	corepack use pnpm@10.18.2 && \
-	pnpm install && \
-	pnpm --recursive run build && \
-	pnpm --filter @hive/api run build:prod && \
-	mkdir -p output/api && mkdir -p output/ui && \
-	pnpm --filter @hive/api deploy --prod output/api && pnpm --filter @hive/web deploy --prod output/ui
+RUN --mount=type=cache,id=yarn,target=/temp/.yarn/cache \
+	yarn install --immutable && \
+	yarn workspace @hive/web run build && \
+	yarn workspace @hive/api run build:prod
+
+# Reinstall with production dependencies only, each app getting its own node_modules
+RUN --mount=type=cache,id=yarn,target=/temp/.yarn/cache \
+	rm -rf node_modules apps/*/node_modules packages/*/node_modules && \
+	YARN_NM_HOISTING_LIMITS=workspaces yarn workspaces focus --production @hive/api @hive/web && \
+	mkdir -p output/api output/ui && \
+	cp -a apps/api/package.json apps/api/db apps/api/static apps/api/dist apps/api/node_modules output/api/ && \
+	cp -a apps/web/package.json apps/web/dist apps/web/node_modules output/ui/
 
 ## App ##
 FROM base AS app
