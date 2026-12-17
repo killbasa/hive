@@ -35,7 +35,9 @@
 	<div class="p-2 flex gap-2">
 		{#if showIcon}
 			<a
-				href={resolve('/(app)/channels/[channelId]', { channelId: video.channelId })}
+				href={resolve('/(app)/channels/[channelId]', {
+					channelId: video.channelId,
+				})}
 				class="mask mask-circle size-12 min-w-12"
 			>
 				<img

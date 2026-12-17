@@ -69,6 +69,7 @@
 	}
 
 	afterNavigate((data) => {
+		if (data.shallow) return;
 		if (!data.from || data.willUnload) return;
 
 		// Close video if it's a short or the video is paused
@@ -100,8 +101,9 @@
 </script>
 
 <div
-	class="flex flex-col rounded-lg overflow-hidden z-9999 {$video && isWatchPage //
-		? 'w-full'
+	class="flex flex-col rounded-lg overflow-hidden z-9999 {$video && isWatchPage
+		? //
+			'w-full'
 		: 'fixed bottom-2 right-2 w-100'}"
 >
 	{#if $video}

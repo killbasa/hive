@@ -144,7 +144,8 @@
 		<span>
 			yt-dlp version:
 			<a
-				href="https://github.com/yt-dlp/yt-dlp/releases/tag/{data.version.ytdlp}"
+				href="https://github.com/yt-dlp/yt-dlp/releases/tag/{data.version
+					.ytdlp}"
 				target="_blank"
 				class="link-primary link"
 			>

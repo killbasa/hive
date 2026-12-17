@@ -99,7 +99,9 @@
 	controls
 	playsinline
 	title={video.title}
-	style={video.type === 'short' ? 'width: 450px;' : 'width: 100%; aspect-ratio: 16/9;'}
+	style={video.type === 'short'
+		? 'width: 450px;'
+		: 'width: 100%; aspect-ratio: 16/9;'}
 	class={cls}
 	bind:this={element}
 >

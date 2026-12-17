@@ -2,7 +2,8 @@ import {
 	PrometheusExporter,
 	PrometheusSerializer,
 } from '@opentelemetry/exporter-prometheus';
-import { metrics, resources } from '@opentelemetry/sdk-node';
+import { resourceFromAttributes } from '@opentelemetry/resources';
+import { MeterProvider } from '@opentelemetry/sdk-metrics';
 import {
 	ATTR_SERVICE_NAME,
 	ATTR_SERVICE_VERSION,
@@ -16,7 +17,7 @@ export class HiveMetrics {
 
 	private readonly exporter: PrometheusExporter;
 	private readonly serializer: PrometheusSerializer;
-	private readonly provider: metrics.MeterProvider;
+	private readonly provider: MeterProvider;
 
 	public constructor() {
 		this.exporter = new PrometheusExporter({
@@ -25,8 +26,8 @@ export class HiveMetrics {
 
 		this.serializer = new PrometheusSerializer();
 
-		this.provider = new metrics.MeterProvider({
-			resource: resources.resourceFromAttributes({
+		this.provider = new MeterProvider({
+			resource: resourceFromAttributes({
 				[ATTR_SERVICE_NAME]: 'hive',
 				[ATTR_SERVICE_VERSION]: server.config.server.version,
 			}),

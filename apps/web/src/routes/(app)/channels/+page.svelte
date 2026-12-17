@@ -68,7 +68,7 @@
 								<div>
 									<a
 										href={resolve('/(app)/channels/[channelId]', {
-											channelId: channel.id
+											channelId: channel.id,
 										})}
 									>
 										<div class="font-bold">{channel.name}</div>

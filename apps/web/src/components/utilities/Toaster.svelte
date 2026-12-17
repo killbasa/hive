@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { flip } from 'svelte/animate';
 	import { fly } from 'svelte/transition';
-	// biome-ignore lint/correctness/noUnusedImports: legacy
 	import { toast } from '#lib/stores/toasts.js';
 	import { getVideoContext } from '#lib/stores/video.js';
 	import { page } from '$app/state';

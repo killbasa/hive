@@ -1,5 +1,5 @@
 ## Base ##
-FROM node:26.9.0-alpine3.24 AS base
+FROM node:26.15.0-alpine3.25 AS base
 
 # python: sqlite compilation and supervisord
 # ffmpeg: video post-processing
@@ -7,13 +7,13 @@ FROM node:26.9.0-alpine3.24 AS base
 # supervisor: run multiple processes in a container
 RUN apk update --no-cache && \
 	apk add --no-cache \
-		python3=3.14.7-r1 \
-		ffmpeg=8.1.2-r0 \
-		nginx=1.30.4-r1 \
+		python3=3.14.11-r0 \
+		ffmpeg=9.1-r0 \
+		nginx=1.30.9-r0 \
 		supervisor=4.3.0-r1
 
 ## Dependencies ##
-FROM alpine@sha256:4b7ce07002c69e8f3d704a9c5d6fd3053be500b7f1c69fc0d80990c2ad8dd412 AS dependencies
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS dependencies
 
 RUN wget -q https://github.com/yt-dlp/yt-dlp/releases/download/2026.08.19/yt-dlp \
 		-O /tmp/yt-dlp && \

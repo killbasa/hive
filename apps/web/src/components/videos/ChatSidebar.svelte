@@ -13,7 +13,8 @@
 <aside class={cls}>
 	<iframe
 		title="YouTube Live Chat"
-		src="https://www.youtube.com/live_chat?v={video.id}&embed_domain={window.location.hostname}"
+		src="https://www.youtube.com/live_chat?v={video.id}&embed_domain={window
+			.location.hostname}"
 		frameborder="0"
 		class="size-full"
 	></iframe>

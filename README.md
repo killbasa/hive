@@ -33,7 +33,7 @@ services:
             - hive
 
     redis:
-        image: redis:7.4.3-alpine3.21
+        image: redis:8.12.2-alpine3.23
         restart: unless-stopped
         command: ["redis-server", "--requirepass password"]
         networks:

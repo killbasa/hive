@@ -5,7 +5,6 @@ import FastifySession from '@fastify/session';
 import FastifySwagger from '@fastify/swagger';
 import { TypeBoxValidatorCompiler } from '@fastify/type-provider-typebox';
 import FastifyWebsocket from '@fastify/websocket';
-import { Time } from '@hive/common';
 import { Queue } from 'bullmq';
 import Fastify from 'fastify';
 import { loadConfig } from './lib/config.js';
@@ -13,7 +12,6 @@ import { isDev, isTesting } from './lib/constants.js';
 import { HiveMetrics } from './lib/otel/MetricsClient.js';
 import { sessionCookie } from './plugins/auth/cookies.js';
 import { authHandler } from './plugins/auth/handler.js';
-import { MemoryStore, RedisStore } from './plugins/auth/session.js';
 import { HiveNotifier } from './plugins/notifications/emitter.js';
 import { HiveSettings } from './plugins/settings/service.js';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
@@ -64,17 +62,6 @@ export async function buildServer(): Promise<FastifyInstance> {
 		saveUninitialized: false,
 		cookieName: config.auth.cookie,
 		cookie: sessionCookie,
-		store: isTesting
-			? new MemoryStore()
-			: new RedisStore({
-					host: config.redis.host,
-					port: config.redis.port,
-					password: config.redis.password,
-					ttl: Time.Day * 30,
-					keyPrefix: 'hive:session:',
-					enableAutoPipelining: true,
-					lazyConnect: true,
-				}),
 	});
 
 	await server.register(FastifyCors, {

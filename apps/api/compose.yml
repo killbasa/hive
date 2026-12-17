@@ -1,13 +1,13 @@
 services:
   redis:
-    image: redis:8.10.2-alpine3.23
+    image: redis:8.12.2-alpine3.23
     restart: unless-stopped
     command: ["redis-server", "--requirepass password"]
     ports:
       - 127.0.0.1:6379:6379
 
   nginx:
-    image: nginx:1.30.4-alpine3.24 # Needs to match version in Dockerfile
+    image: nginx:1.30.9-alpine3.24 # Needs to match version in Dockerfile
     restart: unless-stopped
     network_mode: host
     environment:

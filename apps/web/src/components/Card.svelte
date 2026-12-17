@@ -23,7 +23,9 @@
 </script>
 
 <div
-	class="border border-slate-700 bg-slate-800/30 {cls} {tab ? 'tab-content' : 'card rounded-md'}"
+	class="border border-slate-700 bg-slate-800/30 {cls} {tab
+		? 'tab-content'
+		: 'card rounded-md'}"
 >
 	{@render figure?.()}
 	<div class="card-body {classBody}">
