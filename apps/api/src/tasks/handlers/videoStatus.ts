@@ -1,16 +1,19 @@
-import { db } from '../../db/client.js';
+import { setTimeout } from 'node:timers';
+import { eq } from 'drizzle-orm';
 import { videos } from '../../db/schema.js';
+import { db } from '../../db/sqlite.js';
 import { fetchVideos } from '../../lib/youtube/videos.js';
 import { server } from '../../server.js';
-import { eq } from 'drizzle-orm';
-import { setTimeout } from 'node:timers';
 import type { SQLWrapper } from 'drizzle-orm';
 import type { YouTubeVideo } from '../../lib/youtube/videos.js';
 import type { VideoStatus } from '../../plugins/videos/schema.js';
 import type { TaskHandler } from '../types.js';
 
-export const handleVideoStatus: TaskHandler<{ page: number; status: VideoStatus[] }> = async ({ page, status }): Promise<void> => {
-	server.log.info(`checking videos (page: ${page})`);
+export const handleVideoStatus: TaskHandler<{
+	page: number;
+	status: VideoStatus[];
+}> = async ({ page, status }): Promise<void> => {
+	server.log.info(`checking videos (page: ${page + 1})`);
 
 	const result = await db.query.videos.findMany({
 		where: (videos, { eq, or }) => {
@@ -61,7 +64,7 @@ async function processVideos(
 	ytVideos: YouTubeVideo[],
 ): Promise<void> {
 	await Promise.all(
-		ytVideos.map(async (video) => {
+		ytVideos.map((video) => {
 			const dbVideo = dbVideos.find((row) => row.id === video.id);
 			if (!dbVideo) {
 				throw new Error(`Video not found in database (${video.id})`);
@@ -70,7 +73,8 @@ async function processVideos(
 			let status: VideoStatus = 'none';
 
 			if (video.liveStreamingDetails) {
-				const { actualEndTime, actualStartTime, scheduledStartTime } = video.liveStreamingDetails;
+				const { actualEndTime, actualStartTime, scheduledStartTime } =
+					video.liveStreamingDetails;
 
 				if (actualEndTime) {
 					status = 'past';
@@ -103,7 +107,7 @@ async function processVideos(
 				}
 			}
 
-			return await db //
+			return db //
 				.update(videos)
 				.set({
 					status,

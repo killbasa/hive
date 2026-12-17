@@ -1,22 +1,27 @@
-import { mv } from './utils.js';
-import { db } from '../../db/client.js';
+import { existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { parseDurationString } from '@hive/common';
 import { videos } from '../../db/schema.js';
+import { db } from '../../db/sqlite.js';
 import { server } from '../../server.js';
 import { DOWNLOADS_DIR, MEDIA_DIR } from '../constants.js';
-import { parseDurationString } from '@hive/common';
-import { existsSync } from 'node:fs';
-import { mkdir, readFile, readdir, rm } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import type { VideoMetadata } from './types.js';
+import { mv } from './utils.js';
 import type { VideoStatus, VideoType } from '../../plugins/videos/schema.js';
+import type { VideoMetadata } from './types.js';
 
-export const VIDEO_DL_PATH = (channelId: string, videoId: string): string => `${DOWNLOADS_DIR}/${channelId}/videos/${videoId}`;
+export const VIDEO_DL_PATH = (channelId: string, videoId: string): string =>
+	`${DOWNLOADS_DIR}/${channelId}/videos/${videoId}`;
 
-export const VIDEO_PATH = (channelId: string, videoId: string): string => `${MEDIA_DIR}/${channelId}/videos/${videoId}`;
+export const VIDEO_PATH = (channelId: string, videoId: string): string =>
+	`${MEDIA_DIR}/${channelId}/videos/${videoId}`;
 
-export async function indexVideo(channelId: string, videoId: string): Promise<void> {
+export async function indexVideo(
+	channelId: string,
+	videoId: string,
+): Promise<void> {
 	server.log.debug(`indexing video: ${videoId}`);
-	const metadata = await readVideoMetadata(channelId, videoId);
+	const metadata = await getVideoMetadata(channelId, videoId);
 
 	let type: VideoType = 'video';
 	let status: Exclude<VideoStatus, 'unknown'> = 'none';
@@ -32,8 +37,10 @@ export async function indexVideo(channelId: string, videoId: string): Promise<vo
 			status = 'upcoming';
 		} else if (metadata.live_status === 'was_live') {
 			status = 'past';
-			// eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-		} else if (metadata.live_status === 'is_live' || metadata.live_status === 'post_live') {
+		} else if (
+			metadata.live_status === 'is_live' ||
+			metadata.live_status === 'post_live'
+		) {
 			status = 'live';
 		}
 	}
@@ -63,21 +70,24 @@ export async function indexVideo(channelId: string, videoId: string): Promise<vo
 	server.log.debug(`indexed video: ${videoId}`);
 }
 
-export async function moveVideoAssets(channelId: string, videoId: string): Promise<boolean> {
+export async function moveVideoAssets(
+	channelId: string,
+	videoId: string,
+): Promise<boolean> {
 	const source = VIDEO_DL_PATH(channelId, videoId);
 	const target = VIDEO_PATH(channelId, videoId);
-	const assets = await readdir(source);
 
 	try {
+		const assets = await readdir(source);
+
 		await mkdir(target, { recursive: true });
 
 		await Promise.all(
-			assets.map(async (asset) => {
+			assets.map((asset) => {
 				if (asset === 'metadata.info.json') {
-					await mv(`${source}/metadata.info.json`, `${target}/metadata.json`);
-					return;
+					return mv(`${source}/metadata.info.json`, `${target}/metadata.json`);
 				}
-				await mv(`${source}/${asset}`, `${target}/${asset}`);
+				return mv(`${source}/${asset}`, `${target}/${asset}`);
 			}),
 		);
 
@@ -91,12 +101,22 @@ export async function moveVideoAssets(channelId: string, videoId: string): Promi
 	return false;
 }
 
-export async function readVideoMetadata(channelId: string, videoId: string): Promise<VideoMetadata> {
-	const data = await readFile(`${VIDEO_PATH(channelId, videoId)}/metadata.json`, 'utf-8');
+export async function getVideoMetadata(
+	channelId: string,
+	videoId: string,
+): Promise<VideoMetadata> {
+	const data = await readFile(
+		`${VIDEO_PATH(channelId, videoId)}/metadata.json`,
+		'utf-8',
+	);
 	return JSON.parse(data);
 }
 
-export function isVideoDownloaded(channelId: string, videoId: string, options: { dir: 'download' | 'media' }): boolean {
+export function isVideoDownloaded(
+	channelId: string,
+	videoId: string,
+	options: { dir: 'download' | 'media' },
+): boolean {
 	let path: string;
 
 	if (options.dir === 'download') {

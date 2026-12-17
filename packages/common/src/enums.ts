@@ -8,3 +8,6 @@ export const Time = {
 	Year: 365 * 24 * 60 * 60 * 1000,
 } as const;
 export type Time = (typeof Time)[keyof typeof Time];
+
+/** default page size, shared so the API and the UI cannot drift apart. */
+export const PAGE_SIZE = 24;

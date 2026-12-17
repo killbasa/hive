@@ -1,16 +1,16 @@
-import { building } from '$app/environment';
+import { dev } from '$app/env';
 
 function getConfig() {
-	if (building) {
+	if (dev) {
 		return {
-			apiPath: '/api',
-			assetsPath: '/assets',
+			apiPath: 'http://localhost:3001/api',
+			assetsPath: 'http://localhost:3001/assets',
 		};
 	}
 
 	return {
-		apiPath: 'http://localhost:3001/api',
-		assetsPath: 'http://localhost:3001/assets',
+		apiPath: '/api',
+		assetsPath: '/assets',
 	};
 }
 

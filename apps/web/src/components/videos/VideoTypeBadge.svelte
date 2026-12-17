@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Video } from '$lib/types/videos';
+	import type { Video } from '#lib/types/videos.js';
 
 	let {
 		type,

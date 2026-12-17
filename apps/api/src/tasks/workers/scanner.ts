@@ -1,6 +1,9 @@
-import { server } from '../../server.js';
-import { handleChannelScanTask, handleDownloadChannelTask } from '../handlers/scanner.js';
 import { Worker } from 'bullmq';
+import { server } from '../../server.js';
+import {
+	handleChannelScanTask,
+	handleDownloadChannelTask,
+} from '../handlers/scanner.js';
 
 let scanner: Worker;
 
@@ -18,13 +21,14 @@ export async function initScannerWorker(): Promise<void> {
 						await handleChannelScanTask(task.data);
 						return;
 					}
+					default: {
+						throw new Error(`Unknown task: ${task.name}`);
+					}
 				}
 			} catch (err) {
-				// TODO improve error message
 				server.log.error(err);
+				throw err;
 			}
-
-			throw new Error(`Unknown task: ${task.name}`);
 		},
 		{
 			connection: {

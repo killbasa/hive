@@ -17,34 +17,26 @@
 	],
 	"scripts": {
 		"check": "tsc",
-		"lint": "eslint --fix",
+		"lint": "biome check .",
+		"lint:fix": "biome check --write .",
 		"format": "prettier --write .",
 		"test": "vitest --coverage --run",
 		"test:watch": "vitest --coverage",
-		"clean": "rm -rf ./dist ./node_modules"
+		"clean": "rm -rf ./.turbo ./node_modules"
 	},
 	"devDependencies": {
-		"@vitest/coverage-v8": "3.1.2",
-		"eslint": "^9.25.1",
-		"eslint-config-prettier": "^10.1.2",
-		"prettier": "^3.5.3",
-		"typescript": "5.8.3",
-		"vitest": "3.1.2"
-	},
-	"lint-staged": {
-		"*.{js,ts}": [
-			"eslint --fix"
-		],
-		"*.{js,ts,json}": [
-			"prettier --write --log-level=warn \"**/*.{js,ts,json}\""
-		]
+		"@biomejs/biome": "2.6.11",
+		"@typescript/native-preview": "7.0.0-dev.20260707.2",
+		"@vitest/coverage-v8": "5.1.2",
+		"prettier": "3.10.3",
+		"typescript": "6.0.3",
+		"vite": "8.4.4",
+		"vitest": "5.1.2"
 	},
 	"engines": {
-		"node": "23.x"
+		"node": "26.x"
 	},
-	"packageManager": "pnpm@10.9.0",
 	"volta": {
-		"node": "23.11.0",
-		"pnpm": "10.9.0"
+		"node": "26.1.0"
 	}
 }

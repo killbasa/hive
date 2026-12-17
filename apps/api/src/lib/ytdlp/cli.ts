@@ -1,40 +1,77 @@
+import { execFile, spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { Time } from '@hive/common';
 import { server } from '../../server.js';
 import { CLI_PATH, DATA_DIR } from '../constants.js';
-import { exec, spawn } from 'node:child_process';
-import type { Awaitable } from '@hive/common';
+import type { Readable } from 'node:stream';
+import type { Awaitable, DownloadProgress } from '@hive/common';
 
-export type YtdlpProgress = {
-	status: 'downloading' | 'error' | 'finished';
-	id: string;
-	percentage: string;
-	total: string;
-	speed: string;
-	eta: string;
-};
+export type YtdlpProgress = DownloadProgress;
 
 export type YtdlpArgs = {
 	data: string[];
 };
 
-function parseDownloadProgress(data: Buffer | string): { valid: false } | { valid: true; data: YtdlpProgress } {
-	if (typeof data !== 'string') {
-		data = data.toString().trim();
-	}
+export type YtdlpResult =
+	| { status: 'aborted' }
+	| { status: 'failed'; code: number | null }
+	| { status: 'ok' };
+
+// listing every video on a large channel goes well past the 1MB default
+const EXEC_MAX_BUFFER = 64 * 1024 * 1024;
+const EXEC_TIMEOUT = Time.Minute * 10;
+
+const ProgressStatuses = new Set<YtdlpProgress['status']>([
+	'downloading',
+	'error',
+	'finished',
+]);
+
+function buildArgs(urls: string[] | string, args: YtdlpArgs): string[] {
+	return [...args.data, ...(typeof urls === 'string' ? [urls] : urls)];
+}
+
+function parseDownloadProgress(line: string): YtdlpProgress | null {
+	const data = line.trim();
 
 	if (!data.startsWith('{')) {
-		server.log.debug(data);
-		return { valid: false };
+		if (data !== '') {
+			server.log.debug(data);
+		}
+		return null;
 	}
 
 	try {
 		const parsed = JSON.parse(data);
-		return {
-			valid: true,
-			data: parsed,
-		};
+
+		if (!ProgressStatuses.has(parsed?.status)) {
+			server.log.debug(`unexpected progress record: ${data}`);
+			return null;
+		}
+
+		return parsed;
 	} catch (e) {
 		server.log.error(e);
-		return { valid: false };
+		return null;
+	}
+}
+
+async function readLines(
+	stream: Readable,
+	onLine: (line: string) => Awaitable<void>,
+): Promise<void> {
+	try {
+		const lines = createInterface({ input: stream, crlfDelay: Infinity });
+
+		for await (const line of lines) {
+			try {
+				await onLine(line);
+			} catch (err) {
+				server.log.error(err);
+			}
+		}
+	} catch (err) {
+		server.log.error(err);
 	}
 }
 
@@ -44,22 +81,16 @@ export async function ytdlp(
 	cb?: {
 		onComplete?: (progress: YtdlpProgress) => Awaitable<void>;
 		onUpdate?: (progress: YtdlpProgress) => Awaitable<void>;
-		onError?: (data: Buffer) => Awaitable<void>;
+		onError?: (line: string) => Awaitable<void>;
 	},
 	signal?: AbortSignal,
-): Promise<boolean> {
-	if (typeof urls === 'string') {
-		urls = [urls];
-	}
-
-	for (const url of urls) {
-		args.data.push(url);
-	}
+): Promise<YtdlpResult> {
+	const data = buildArgs(urls, args);
 
 	server.log.debug(`starting process (${new Date().toISOString()})`);
-	server.log.debug(`yt-dlp ${args.data.join(' ')}`);
+	server.log.debug(`yt-dlp ${data.join(' ')}`);
 
-	const subprocess = spawn(CLI_PATH, args.data, {
+	const subprocess = spawn(CLI_PATH, data, {
 		shell: false,
 		detached: false,
 		cwd: DATA_DIR,
@@ -70,63 +101,83 @@ export async function ytdlp(
 		server.log.info('aborting yt-dlp...');
 	};
 
-	signal?.addEventListener('abort', logAbort);
+	signal?.addEventListener('abort', logAbort, { once: true });
 
-	subprocess.stdout.on('data', async (data) => {
-		const parsed = parseDownloadProgress(data);
-		if (!parsed.valid || parsed.data.eta === 'Unknown') {
-			return;
-		}
-
-		if (parsed.data.status === 'downloading') {
-			await cb?.onUpdate?.(parsed.data);
-		} else if (parsed.data.status === 'finished') {
-			await cb?.onComplete?.(parsed.data);
-		}
-	});
-
-	subprocess.stderr.on('data', async (data) => {
-		await cb?.onError?.(data);
-	});
-
-	return await new Promise<boolean>((resolve, reject) => {
+	const exited = new Promise<number | null>((resolve, reject) => {
 		subprocess.on('error', (err) => {
-			if (!signal?.aborted) {
+			if (signal?.aborted) {
+				resolve(null);
+			} else {
 				reject(err);
 			}
 		});
 
 		subprocess.on('close', (code) => {
-			signal?.removeEventListener('abort', logAbort);
-
-			if (code === 0 || code === 1 || signal?.aborted) {
-				resolve(true);
-			} else {
-				resolve(false);
-			}
+			resolve(code);
 		});
 	});
-}
 
-export async function ytdlpExec(urls: string[] | string, args: YtdlpArgs): Promise<string> {
-	if (typeof urls === 'string') {
-		urls = [urls];
-	}
-
-	for (const url of urls) {
-		args.data.push(url);
-	}
-
-	server.log.debug(`starting exec (${new Date().toISOString()})`);
-	server.log.debug(`yt-dlp ${args.data.join(' ')}`);
-
-	return await new Promise((resolve, reject) => {
-		exec(`${CLI_PATH} ${args.data.join(' ')}`, { cwd: DATA_DIR }, (err, stdout) => {
-			if (err) {
-				reject(err);
+	const drained = Promise.all([
+		readLines(subprocess.stdout, async (line) => {
+			const progress = parseDownloadProgress(line);
+			if (progress === null) {
+				return;
 			}
 
-			resolve(stdout);
-		});
+			if (progress.status === 'downloading') {
+				await cb?.onUpdate?.(progress);
+			} else if (progress.status === 'finished') {
+				await cb?.onComplete?.(progress);
+			}
+		}),
+		readLines(subprocess.stderr, async (line) => {
+			await cb?.onError?.(line);
+		}),
+	]);
+
+	try {
+		const code = await exited;
+
+		await drained;
+
+		if (signal?.aborted) {
+			return { status: 'aborted' };
+		}
+
+		if (code === 0) {
+			return { status: 'ok' };
+		}
+
+		// 1 is yt-dlp's download error code, not a success
+		server.log.error(`yt-dlp exited with code ${code}`);
+		return { status: 'failed', code };
+	} finally {
+		signal?.removeEventListener('abort', logAbort);
+	}
+}
+
+export async function ytdlpExec(
+	urls: string[] | string,
+	args: YtdlpArgs,
+): Promise<string> {
+	const data = buildArgs(urls, args);
+
+	server.log.debug(`starting exec (${new Date().toISOString()})`);
+	server.log.debug(`yt-dlp ${data.join(' ')}`);
+
+	return await new Promise((resolve, reject) => {
+		execFile(
+			CLI_PATH,
+			data,
+			{ cwd: DATA_DIR, maxBuffer: EXEC_MAX_BUFFER, timeout: EXEC_TIMEOUT },
+			(err, stdout) => {
+				if (err) {
+					reject(err);
+					return;
+				}
+
+				resolve(stdout);
+			},
+		);
 	});
 }

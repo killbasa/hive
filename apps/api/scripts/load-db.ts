@@ -1,8 +1,8 @@
-import * as schema from '../src/db/schema.js';
-import Database from 'better-sqlite3';
-import { drizzle } from 'drizzle-orm/better-sqlite3';
 import { resolve } from 'node:path';
 import { loadEnvFile } from 'node:process';
+import Database from 'better-sqlite3';
+import { drizzle } from 'drizzle-orm/better-sqlite3';
+import * as schema from '../src/db/schema.js';
 
 loadEnvFile(resolve('./.env'));
 

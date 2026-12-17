@@ -1,14 +1,25 @@
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-
 import { Type } from '@fastify/type-provider-typebox';
-import type { TSchema } from '@fastify/type-provider-typebox';
 
 export const HiveType = {
-	LiteralUnion<T extends string[]>(values: readonly [...T]) {
-		return Type.Union(values.map((value) => Type.Literal(value)));
+	Date(): Type.TCodec<Type.TString, Date> {
+		return Type.Codec(Type.String({ format: 'date-time' }))
+			.Decode((value) => new Date(value))
+			.Encode((value) => value.toISOString());
 	},
-	Nullable<T extends TSchema>(schema: T) {
+	LiteralUnion<T extends string[]>(
+		values: readonly [...T],
+	): Type.TUnion<{
+		[K in keyof T]: Type.TLiteral<T[K]>;
+	}> {
+		// biome-ignore lint/suspicious/noExplicitAny: whatever
+		return Type.Union(values.map((value) => Type.Literal(value))) as any;
+	},
+	Nullable<T extends Type.TSchema>(schema: T): Type.TUnion<[Type.TNull, T]> {
 		return Type.Union([Type.Null(), schema]);
+	},
+	ObjectArray<T extends Type.TProperties>(
+		properties: T,
+	): Type.TArray<Type.TObject<T>> {
+		return Type.Array(Type.Object(properties));
 	},
 };

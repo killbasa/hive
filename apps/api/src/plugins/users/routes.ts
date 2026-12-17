@@ -1,11 +1,11 @@
+import { hash, verify } from 'argon2';
+import { eq } from 'drizzle-orm';
+import { users } from '../../db/schema.js';
+import { db } from '../../db/sqlite.js';
+import { EmptyResponse, MessageResponse } from '../../lib/responses.js';
+import { clearSessionCookie } from '../auth/cookies.js';
 import { UserExistsBody, UserPatchBody } from './body.js';
 import { UserExistsSchema, UserSchema } from './schema.js';
-import { db } from '../../db/client.js';
-import { users } from '../../db/schema.js';
-import { EmptyResponse, MessageResponse } from '../../lib/responses.js';
-import { cookies } from '../auth/cookies.js';
-import { eq } from 'drizzle-orm';
-import { hash, verify } from 'argon2';
 import type { HiveRoutes } from '../../lib/types/hive.js';
 
 export const userRoutes: HiveRoutes = {
@@ -25,8 +25,10 @@ export const userRoutes: HiveRoutes = {
 			},
 			async (request, reply): Promise<void> => {
 				const user = await db.query.users.findFirst({
-					where: eq(users.name, request.user.name),
-					columns: { name: true },
+					where: eq(users.name, request.session.user.name),
+					columns: {
+						name: true,
+					},
 				});
 
 				if (!user) {
@@ -56,7 +58,7 @@ export const userRoutes: HiveRoutes = {
 			},
 			async (request, reply): Promise<void> => {
 				const user = await db.query.users.findFirst({
-					where: eq(users.name, request.user.name),
+					where: eq(users.name, request.session.user.name),
 				});
 				if (user === undefined) {
 					await reply.code(401).send({
@@ -80,13 +82,13 @@ export const userRoutes: HiveRoutes = {
 					.set({
 						password: newHash,
 					})
-					.where(eq(users.name, request.user.name))
+					.where(eq(users.name, request.session.user.name))
 					.execute();
 
-				const cookie = cookies.delete();
+				await request.session.destroy();
 
 				await reply //
-					.clearCookie(server.config.auth.cookie, cookie)
+					.clearCookie(server.config.auth.cookie, clearSessionCookie)
 					.code(204)
 					.send();
 			},

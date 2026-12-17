@@ -1,6 +1,6 @@
+import { Worker } from 'bullmq';
 import { server } from '../../server.js';
 import { handleDownloadVideoTask } from '../handlers/downloader.js';
-import { Worker } from 'bullmq';
 
 let downloader: Worker;
 
@@ -14,13 +14,14 @@ export async function initDownloaderWorker(): Promise<void> {
 						await handleDownloadVideoTask(task.data);
 						return;
 					}
+					default: {
+						throw new Error(`Unknown task: ${task.name}`);
+					}
 				}
 			} catch (err) {
-				// TODO improve error message
 				server.log.error(err);
+				throw err;
 			}
-
-			throw new Error(`Unknown task: ${task.name}`);
 		},
 		{
 			connection: {

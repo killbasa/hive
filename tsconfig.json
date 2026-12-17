@@ -6,6 +6,6 @@
 		"noEmit": true,
 		"erasableSyntaxOnly": true,
 		"incremental": false,
-		"types": ["vitest/globals"]
+		"types": ["node", "vitest/globals"]
 	}
 }

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { base } from '$app/paths';
-	import { config } from '$lib/config';
-	import type { Video } from '$lib/types/videos';
+	import { config } from '#lib/config.js';
+	import { resolve } from '$app/paths';
+	import type { Video } from '#lib/types/videos.js';
 
 	let {
 		video,
@@ -11,16 +11,17 @@
 		showIcon?: boolean;
 	} = $props();
 
-	const channelUrl = `${config.assetsPath}/${video.channelId}`;
+	const channelUrl = $derived(`${config.assetsPath}/${video.channelId}`);
 </script>
 
-<div class="card border overflow-hidden rounded-lg">
-	<a href="{base}/watch/{video.id}">
+<div class="card">
+	<a href={resolve('/(app)/watch/[videoId]', { videoId: video.id })}>
 		<div class="flex flex-col">
 			<img
 				src="{channelUrl}/videos/{video.id}/thumbnail.png"
 				alt="Video thumbnail"
 				loading="lazy"
+				class="rounded-lg"
 			/>
 			{#if video.watchProgress > 0}
 				<progress
@@ -33,14 +34,19 @@
 	</a>
 	<div class="p-2 flex gap-2">
 		{#if showIcon}
-			<a href="{base}/channels/{video.channelId}" class="mask mask-circle h-12 w-12 min-w-12">
+			<a
+				href={resolve('/(app)/channels/[channelId]', {
+					channelId: video.channelId,
+				})}
+				class="mask mask-circle size-12 min-w-12"
+			>
 				<img
 					src="{config.assetsPath}/{video.channelId}/assets/avatar.jpg"
 					alt="Channel avatar"
 				/>
 			</a>
 		{/if}
-		<span class="font-bold text-lg">{video.title}</span>
+		<span class="text-lg font-semibold">{video.title}</span>
 	</div>
 </div>
 

@@ -1,20 +1,34 @@
-import { db } from '../../db/client.js';
+import { StatusEvent } from '@hive/common';
+import { eq } from 'drizzle-orm';
 import { channels, videos } from '../../db/schema.js';
-import { readChannelMetadata } from '../../lib/fs/channels.js';
-import { indexVideo, isVideoDownloaded, moveVideoAssets } from '../../lib/fs/videos.js';
-import { formatTags } from '../../lib/youtube/channels.js';
+import { db } from '../../db/sqlite.js';
+import { getChannelMetadata } from '../../lib/fs/channels.js';
+import {
+	indexVideo,
+	isVideoDownloaded,
+	moveVideoAssets,
+} from '../../lib/fs/videos.js';
+import { formatChannelTags } from '../../lib/youtube/channels.js';
 import { downloadChannel } from '../../lib/ytdlp/channels.js';
 import { downloadVideoAssets, getVideoIds } from '../../lib/ytdlp/videos.js';
 import { server } from '../../server.js';
-import { StatusEvent } from '@hive/common';
-import { eq } from 'drizzle-orm';
-import type { ScannerDownloadChannelTask, ScannerScanChannelTask, TaskHandler } from '../types.js';
+import type {
+	ScannerDownloadChannelTask,
+	ScannerScanChannelTask,
+	TaskHandler,
+} from '../types.js';
 
-export const handleDownloadChannelTask: TaskHandler<ScannerDownloadChannelTask> = async ({ channelId }) => {
+export const handleDownloadChannelTask: TaskHandler<
+	ScannerDownloadChannelTask
+> = async ({ channelId }) => {
 	server.log.debug(`indexing channel: ${channelId}`);
 
-	await downloadChannel(channelId);
-	const metadata = await readChannelMetadata(channelId);
+	const result = await downloadChannel(channelId);
+	if (result.status !== 'ok') {
+		throw new Error(`failed to download channel: ${channelId}`);
+	}
+
+	const metadata = await getChannelMetadata(channelId);
 
 	await db
 		.insert(channels)
@@ -23,7 +37,7 @@ export const handleDownloadChannelTask: TaskHandler<ScannerDownloadChannelTask> 
 			customUrl: metadata.uploader_id,
 			name: metadata.channel,
 			description: metadata.description,
-			tags: formatTags(metadata.tags),
+			tags: formatChannelTags(metadata.tags),
 		})
 		.onConflictDoNothing()
 		.execute();
@@ -31,9 +45,34 @@ export const handleDownloadChannelTask: TaskHandler<ScannerDownloadChannelTask> 
 	server.log.info(`indexed channel: ${channelId}`);
 };
 
-export const handleChannelScanTask: TaskHandler<ScannerScanChannelTask> = async ({ channelId, position, total }) => {
+export const handleChannelScanTask: TaskHandler<
+	ScannerScanChannelTask
+> = async ({ channelId, position, total }) => {
 	server.log.info(`scanning channel videos: ${channelId}`);
 
+	const isLastChannel = position + 1 >= total;
+	const completeScan = (): void => {
+		if (isLastChannel) {
+			server.notifications.emit('status', {
+				type: StatusEvent.ScanComplete,
+			});
+		}
+	};
+
+	try {
+		await scanChannel(channelId, position, total);
+	} finally {
+		completeScan();
+	}
+
+	server.log.info(`scanned channel videos: ${channelId}`);
+};
+
+async function scanChannel(
+	channelId: string,
+	position: number,
+	total: number,
+): Promise<void> {
 	const videoIds = await getVideoIds(channelId);
 
 	const existingVideoIds = await db.query.videos.findMany({
@@ -41,7 +80,9 @@ export const handleChannelScanTask: TaskHandler<ScannerScanChannelTask> = async 
 		columns: { id: true },
 	});
 
-	const newVideoIds = videoIds.filter((id) => !existingVideoIds.some((video) => video.id === id));
+	const newVideoIds = videoIds.filter(
+		(id) => !existingVideoIds.some((video) => video.id === id),
+	);
 
 	if (newVideoIds.length === 0) {
 		server.log.info(`no new videos found: ${channelId}`);
@@ -50,10 +91,12 @@ export const handleChannelScanTask: TaskHandler<ScannerScanChannelTask> = async 
 
 	try {
 		for (const [index, videoId] of newVideoIds.entries()) {
-			const dlSuccess = await downloadVideoAssets(videoId);
+			const dlResult = await downloadVideoAssets(videoId);
 
-			if (!dlSuccess) {
-				const isDownloaded = isVideoDownloaded(channelId, videoId, { dir: 'download' });
+			if (dlResult.status !== 'ok') {
+				const isDownloaded = isVideoDownloaded(channelId, videoId, {
+					dir: 'download',
+				});
 
 				if (!isDownloaded) {
 					server.log.error(`failed to download video assets: ${videoId}`);
@@ -78,14 +121,8 @@ export const handleChannelScanTask: TaskHandler<ScannerScanChannelTask> = async 
 				videoTotal: newVideoIds.length,
 			});
 		}
-
-		server.notifications.emit('status', {
-			type: StatusEvent.ScanComplete,
-		});
 	} catch (err) {
 		// TODO improve error message
 		server.log.error(err);
 	}
-
-	server.log.info(`scanned channel videos: ${channelId}`);
-};
+}

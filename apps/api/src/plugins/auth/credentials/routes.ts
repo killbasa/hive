@@ -1,10 +1,9 @@
-import { LoginBody, SignupBody } from './body.js';
-import { db } from '../../../db/client.js';
-import { users } from '../../../db/schema.js';
-import { EmptyResponse, MessageResponse } from '../../../lib/responses.js';
-import { cookies } from '../cookies.js';
-import { count, eq } from 'drizzle-orm';
 import { hash, verify } from 'argon2';
+import { count, eq } from 'drizzle-orm';
+import { users } from '../../../db/schema.js';
+import { db } from '../../../db/sqlite.js';
+import { EmptyResponse, MessageResponse } from '../../../lib/responses.js';
+import { LoginBody, SignupBody } from './body.js';
 import type { HiveRoutes } from '../../../lib/types/hive.js';
 
 export const credentialAuthRoutes: HiveRoutes = {
@@ -17,7 +16,7 @@ export const credentialAuthRoutes: HiveRoutes = {
 					tags: ['Auth'],
 					body: LoginBody,
 					response: {
-						200: MessageResponse('Logged in successfully'),
+						200: EmptyResponse('Logged in successfully'),
 						401: MessageResponse('Invalid username or password'),
 					},
 				},
@@ -43,16 +42,14 @@ export const credentialAuthRoutes: HiveRoutes = {
 					return;
 				}
 
-				const token = server.jwt.sign({
+				request.session.set('user', {
+					id: user.id,
 					name: user.name,
 				});
 
-				const cookie = cookies.create({
-					extendedExpiry: body.remember,
-				});
+				await request.session.save();
 
 				await reply //
-					.setCookie(server.config.auth.cookie, token, cookie)
 					.code(200)
 					.send();
 			},

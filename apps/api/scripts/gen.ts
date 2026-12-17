@@ -1,25 +1,18 @@
-/* eslint-disable @typescript-eslint/prefer-ts-expect-error */
-
-import { TypeBoxValidatorCompiler } from '@fastify/type-provider-typebox';
-import { fastify } from 'fastify';
 import { rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { TypeBoxValidatorCompiler } from '@fastify/type-provider-typebox';
+import { fastify } from 'fastify';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import type { DeepPartial } from '@hive/common';
 import type { HiveConfig } from '../src/lib/config.js';
 
-if (process.env.CI) {
-	console.log('Skipping OpenAPI generation in CI');
-	process.exit(0);
-}
-
 const { registerSwagger } = await import(
-	// @ts-ignore - file might not exist
-	'../dist/server.js'
+	// @ts-expect-error - file might not exist
+	'../dist/server.mjs'
 );
 const { routes } = await import(
-	// @ts-ignore - file might not exist
-	'../dist/routes.js'
+	// @ts-expect-error - file might not exist
+	'../dist/routes.mjs'
 );
 
 const server = fastify({
@@ -44,7 +37,12 @@ await writeFile('openapi.json', JSON.stringify(doc, null, 2));
 
 await server.close();
 
-await rm(resolve('dist/routes.js'));
-await rm(resolve('dist/routes.js.map'));
-await rm(resolve('dist/server.js'));
-await rm(resolve('dist/server.js.map'));
+// force: these only exist when the dev build emitted them
+await Promise.all(
+	[
+		'dist/routes.mjs',
+		'dist/routes.mjs.map',
+		'dist/server.mjs',
+		'dist/server.mjs.map',
+	].map((file) => rm(resolve(file), { force: true })),
+);

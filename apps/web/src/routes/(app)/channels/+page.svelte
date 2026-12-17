@@ -1,19 +1,15 @@
 <script lang="ts">
-	import Card from '$components/Card.svelte';
-	import TextInput from '$components/TextInput.svelte';
-	import ChannelAvatar from '$components/channels/ChannelAvatar.svelte';
-	import Pagination from '$components/navigation/Pagination.svelte';
-	import { client } from '$lib/client';
-	import { toast } from '$lib/stores/toasts';
-	import type { PageData } from './$types';
+	import Card from '#components/Card.svelte';
+	import ChannelAvatar from '#components/channels/ChannelAvatar.svelte';
+	import TextInput from '#components/inputs/TextInput.svelte';
+	import Pagination from '#components/navigation/Pagination.svelte';
+	import { client } from '#lib/client.js';
+	import { toast } from '#lib/stores/toasts.js';
 	import { invalidate } from '$app/navigation';
-	import { base } from '$app/paths';
+	import { resolve } from '$app/paths';
+	import type { PageProps } from './$types';
 
-	let {
-		data,
-	}: {
-		data: PageData;
-	} = $props();
+	let { data }: PageProps = $props();
 
 	let channelId = $state('');
 	let modal: HTMLDialogElement;
@@ -28,6 +24,8 @@
 		if (response.ok) {
 			channelId = '';
 			toast.success('Channel added');
+
+			await invalidate('state:channels');
 		} else if (response.status === 409) {
 			toast.error('Channel already exists');
 		} else if (response.status === 404) {
@@ -41,10 +39,6 @@
 		channelId = '';
 		modal.showModal();
 	}
-
-	async function refresh() {
-		await invalidate('state:channels');
-	}
 </script>
 
 <svelte:head>
@@ -54,8 +48,9 @@
 <section>
 	<Card title="Channels">
 		<div class="flex gap-2">
-			<button class="btn btn-success" onclick={toggleModal}>Add</button>
-			<button class="btn btn-primary" onclick={refresh}>Refresh</button>
+			<button type="button" class="btn btn-success" onclick={toggleModal}>
+				Add
+			</button>
 		</div>
 		<table class="table">
 			<thead>
@@ -69,9 +64,13 @@
 					<tr>
 						<td>
 							<div class="flex items-center gap-3">
-								<ChannelAvatar channelId={channel.id} />
+								<ChannelAvatar channelId={channel.id} class="size-12" />
 								<div>
-									<a href="{base}/channels/{channel.id}">
+									<a
+										href={resolve('/(app)/channels/[channelId]', {
+											channelId: channel.id,
+										})}
+									>
 										<div class="font-bold">{channel.name}</div>
 									</a>
 								</div>
@@ -79,7 +78,6 @@
 						</td>
 						<td>
 							<a
-								role="button"
 								class="btn btn-primary"
 								target="_blank"
 								href="https://www.youtube.com/{channel.customUrl}"
@@ -95,6 +93,7 @@
 			<Pagination count={data.channels.length} total={data.total} />
 		{/snippet}
 	</Card>
+
 	<dialog id="AddModal" class="modal" bind:this={modal}>
 		<div class="modal-box">
 			<h3 class="text-lg font-bold">Add a channel</h3>
@@ -103,8 +102,12 @@
 			</div>
 			<div class="modal-action">
 				<form method="dialog">
-					<button class="btn" onclick={toggleModal}>Cancel</button>
-					<button class="btn" onclick={addChannel}>Submit</button>
+					<button type="button" class="btn" onclick={toggleModal}>
+						Cancel
+					</button>
+					<button type="button" class="btn btn-success" onclick={addChannel}>
+						Submit
+					</button>
 				</form>
 			</div>
 		</div>

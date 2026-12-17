@@ -1,13 +1,14 @@
+import { PAGE_SIZE } from '@hive/common';
+import { and, count, eq, inArray, like, ne } from 'drizzle-orm';
+import { videos } from '../../db/schema.js';
+import { db } from '../../db/sqlite.js';
+import { EmptyResponse } from '../../lib/responses.js';
 import { VideoIgnoreBody, VideoPatchBody } from './body.js';
 import { VideoGetQuery, VideoListGetQuery, VideoPatchQuery } from './query.js';
 import { VideoListSchema, VideoSchema } from './schema.js';
 import { scanAllChannels } from './utils.js';
-import { EmptyResponse } from '../../lib/responses.js';
-import { videos } from '../../db/schema.js';
-import { db } from '../../db/client.js';
-import { and, count, eq, inArray, like, ne } from 'drizzle-orm';
-import type { HiveRoutes } from '../../lib/types/hive.js';
 import type { SQLWrapper } from 'drizzle-orm';
+import type { HiveRoutes } from '../../lib/types/hive.js';
 
 export const videoRoutes: HiveRoutes = {
 	authenticated: (server, _, done) => {
@@ -26,6 +27,8 @@ export const videoRoutes: HiveRoutes = {
 			},
 			async (request, reply): Promise<void> => {
 				const { query } = request;
+				query.limit ??= PAGE_SIZE;
+
 				const whereArgs: (SQLWrapper | undefined)[] = [
 					ne(videos.status, 'unknown'), //
 				];
@@ -60,8 +63,8 @@ export const videoRoutes: HiveRoutes = {
 					db.query.videos.findMany({
 						where,
 						orderBy: (video, { desc }) => desc(video.updatedAt),
-						limit: query.inProgress ? 4 : 24,
-						offset: (query.page - 1) * 24,
+						limit: query.inProgress ? 4 : query.limit,
+						offset: (query.page - 1) * query.limit,
 					}),
 					db //
 						.select({ total: count() })
@@ -163,6 +166,7 @@ export const videoRoutes: HiveRoutes = {
 					body: VideoPatchBody,
 					response: {
 						200: VideoSchema,
+						404: EmptyResponse('Video not found'),
 					},
 				},
 			},
@@ -179,7 +183,12 @@ export const videoRoutes: HiveRoutes = {
 					.where(and(eq(videos.id, videoId)))
 					.returning();
 
-				await reply.status(200).send(result.at(0));
+				const entry = result.at(0);
+				if (entry === undefined) {
+					return await reply.status(404).send();
+				}
+
+				await reply.status(200).send(entry);
 			},
 		);
 

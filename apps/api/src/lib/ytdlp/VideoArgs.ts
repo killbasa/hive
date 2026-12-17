@@ -24,7 +24,11 @@ export class YtdlpVideoArgs implements YtdlpArgs {
 	}
 
 	public saveJson(): this {
-		this.data.push('--write-info-json', '--parse-metadata', 'video::(?P<formats>)');
+		this.data.push(
+			'--write-info-json',
+			'--parse-metadata',
+			'video::(?P<formats>)',
+		);
 		return this;
 	}
 
@@ -42,7 +46,10 @@ export class YtdlpVideoArgs implements YtdlpArgs {
 		return this;
 	}
 
-	public writeTo(data: string, options?: { type: 'infojson' | 'none' | 'thumbnail' }): this {
+	public writeTo(
+		data: string,
+		options?: { type: 'infojson' | 'none' | 'thumbnail' },
+	): this {
 		switch (options?.type) {
 			case 'infojson':
 				this.data.push('--output', `infojson:${data}`);
@@ -50,8 +57,8 @@ export class YtdlpVideoArgs implements YtdlpArgs {
 			case 'thumbnail':
 				this.data.push('--output', `thumbnail:${data}`);
 				break;
-			case 'none':
-			case undefined:
+			// case 'none':
+			// case undefined:
 			default:
 				this.data.push('--output', data);
 		}
@@ -68,6 +75,7 @@ export class YtdlpVideoArgs implements YtdlpArgs {
 		const etaStr = '%(progress._eta_str)s';
 
 		this.data.push(
+			'--newline',
 			'--progress-template', //
 			`{"status":"${statusStr}","id":"${idStr}","percentage":"${percentStr}","total":"${totalStr}","speed":"${speedStr}","eta":"${etaStr}"}`,
 		);

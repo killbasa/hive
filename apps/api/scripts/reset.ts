@@ -1,8 +1,8 @@
-import { db } from './load-db.js';
-import * as schema from '../src/db/schema.js';
 import { readdirSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import * as schema from '../src/db/schema.js';
+import { db } from './load-db.js';
 
 await db.delete(schema.playlists);
 await db.delete(schema.videos);

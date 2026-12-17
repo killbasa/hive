@@ -1,9 +1,11 @@
-import { db } from '../../db/client.js';
+import { db } from '../../db/sqlite.js';
 import { server } from '../../server.js';
 import type { SQLWrapper } from 'drizzle-orm';
 import type { TaskHandler } from '../types.js';
 
-export const downloadPendingVideos: TaskHandler<{ videoIds: string[] }> = async ({ videoIds }) => {
+export const downloadPendingVideos: TaskHandler<{
+	videoIds: string[];
+}> = async ({ videoIds }) => {
 	const [pendingVideoIds, runningJobs] = await Promise.all([
 		db.query.videos.findMany({
 			where: (video, { and, eq, or, inArray }) => {
@@ -24,7 +26,9 @@ export const downloadPendingVideos: TaskHandler<{ videoIds: string[] }> = async 
 	]);
 
 	const runningJobsIds = runningJobs.map((job) => job.data.videoId);
-	const newVideoIds = pendingVideoIds.filter((video) => !runningJobsIds.includes(video.id));
+	const newVideoIds = pendingVideoIds.filter(
+		(video) => !runningJobsIds.includes(video.id),
+	);
 	const groupedVideos = Object.groupBy(newVideoIds, (video) => video.channelId);
 
 	const videosArr: { videoId: string; channelId: string }[] = [];

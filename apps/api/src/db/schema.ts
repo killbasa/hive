@@ -1,9 +1,7 @@
 import { relations, sql } from 'drizzle-orm';
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
-/**
- * Channels
- */
+// #region Channels
 
 export const channels = sqliteTable(
 	'channels',
@@ -13,7 +11,9 @@ export const channels = sqliteTable(
 		name: text('name').notNull(),
 		description: text('description').notNull(),
 		tags: text('tags').notNull(),
-		updatedAt: integer('updated_at', { mode: 'timestamp' }).default(sql`CURRENT_TIMESTAMP`),
+		updatedAt: integer('updated_at', { mode: 'timestamp' }).default(
+			sql`CURRENT_TIMESTAMP`,
+		),
 	},
 	(table) => [
 		index('channel_idx').on(table.id), //
@@ -25,9 +25,9 @@ export const channelsRelations = relations(channels, ({ many }) => ({
 	playlists: many(playlists),
 }));
 
-/**
- * Videos
- */
+// #endregion
+// #region Videos
+
 export const videos = sqliteTable(
 	'videos',
 	{
@@ -41,14 +41,26 @@ export const videos = sqliteTable(
 		description: text('description').notNull(),
 		duration: integer('duration'),
 		watchProgress: integer('watch_progress').notNull().default(0),
-		watchCompleted: integer('watch_completed', { mode: 'boolean' }).notNull().default(false),
+		watchCompleted: integer('watch_completed', { mode: 'boolean' })
+			.notNull()
+			.default(false),
 		fileSize: integer('file_size'),
 		uploadDate: integer('upload_date'),
-		type: text('type', { enum: ['unknown', 'video', 'short', 'stream'] }).notNull(),
-		status: text('status', { enum: ['unknown', 'none', 'live', 'upcoming', 'past'] }).notNull(),
-		downloadStatus: text('download_status', { enum: ['ignored', 'pending', 'done'] }).notNull(),
-		updatedAt: integer('updated_at', { mode: 'timestamp' }).default(sql`CURRENT_TIMESTAMP`),
-		membersOnly: integer('members_only', { mode: 'boolean' }).notNull().default(false),
+		type: text('type', {
+			enum: ['unknown', 'video', 'short', 'stream'],
+		}).notNull(),
+		status: text('status', {
+			enum: ['unknown', 'none', 'live', 'upcoming', 'past'],
+		}).notNull(),
+		downloadStatus: text('download_status', {
+			enum: ['ignored', 'pending', 'done'],
+		}).notNull(),
+		updatedAt: integer('updated_at', { mode: 'timestamp' }).default(
+			sql`CURRENT_TIMESTAMP`,
+		),
+		membersOnly: integer('members_only', { mode: 'boolean' })
+			.notNull()
+			.default(false),
 	},
 	(table) => [
 		index('video_idx').on(table.id), //
@@ -68,9 +80,8 @@ export const videosRelations = relations(videos, ({ one }) => ({
 	}),
 }));
 
-/**
- * Playlists
- */
+// #endregion
+// #region Playlists
 
 export const playlists = sqliteTable(
 	'playlists',
@@ -92,9 +103,8 @@ export const playlistsRelations = relations(channels, ({ many }) => ({
 	videos: many(videos),
 }));
 
-/**
- * Settings
- */
+// #endregion
+// #region Settings
 
 export const settings = sqliteTable(
 	'settings',
@@ -110,9 +120,8 @@ export const settings = sqliteTable(
 	],
 );
 
-/**
- * Users
- */
+// #endregion
+// #region Users
 
 export const users = sqliteTable(
 	'users',
@@ -120,10 +129,42 @@ export const users = sqliteTable(
 		id: integer('id').primaryKey(),
 		name: text('name').unique().notNull(),
 		password: text('password').notNull(),
-		apiKey: text('api_key'),
 	},
 	(table) => [
 		index('user_idx').on(table.id), //
 		index('user_name_idx').on(table.name),
 	],
 );
+
+export const usersRelations = relations(users, ({ many }) => ({
+	apikeys: many(apikeys),
+}));
+
+// #endregion
+// #region API Keys
+
+export const apikeys = sqliteTable(
+	'apikeys',
+	{
+		id: text('id').primaryKey(),
+		userId: integer('user_id')
+			.references(() => users.id)
+			.notNull(),
+		apikey: text('name').unique().notNull(),
+		descriptipon: text('description'),
+		expires: integer('expires', { mode: 'timestamp' }),
+		createdAt: integer('created_at', { mode: 'timestamp' }).default(
+			sql`CURRENT_TIMESTAMP`,
+		),
+	},
+	(table) => [index('apikey_idx').on(table.id)],
+);
+
+export const apikeysRelations = relations(apikeys, ({ one }) => ({
+	user: one(users, {
+		fields: [apikeys.userId],
+		references: [users.id],
+	}),
+}));
+
+// #endregion

@@ -1,5 +1,5 @@
 ## Base ##
-FROM node:23.11.0-alpine3.21 AS base
+FROM node:26.15.0-alpine3.25 AS base
 
 # python: sqlite compilation and supervisord
 # ffmpeg: video post-processing
@@ -7,15 +7,15 @@ FROM node:23.11.0-alpine3.21 AS base
 # supervisor: run multiple processes in a container
 RUN apk update --no-cache && \
 	apk add --no-cache \
-		python3=3.12.10-r0 \
-		ffmpeg=6.1.2-r1 \
-		nginx=1.26.3-r0 \
-		supervisor=4.2.5-r5
+		python3=3.14.11-r0 \
+		ffmpeg=9.1-r0 \
+		nginx=1.30.9-r0 \
+		supervisor=4.3.0-r1
 
-## Depdencies ##
-FROM alpine@sha256:a8560b36e8b8210634f77d9f7f9efd7ffa463e380b75e2e74aff4511df3ef88c AS dependencies
+## Dependencies ##
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS dependencies
 
-RUN wget -q https://github.com/yt-dlp/yt-dlp/releases/download/2025.03.31/yt-dlp \
+RUN wget -q https://github.com/yt-dlp/yt-dlp/releases/download/2026.08.19/yt-dlp \
 		-O /tmp/yt-dlp && \
 	chmod +x /tmp/yt-dlp
 
@@ -24,34 +24,44 @@ FROM base AS builder
 
 WORKDIR /temp
 
-ENV PNPM_HOME="/pnpm"
-ENV PATH="$PNPM_HOME:$PATH"
-
 # If there's no sqlite pre-built binary, we need to build it
 RUN apk add --no-cache \
-	build-base=0.5-r3
+	build-base=0.5-r4
 
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.json .npmrc ./
+# Node 25+ images ship without yarn or corepack, so run the release pinned in .yarnrc.yml
+COPY .yarnrc.yml ./
+COPY .yarn/releases ./.yarn/releases/
+RUN ln -s "/temp/$(sed -n 's/^yarnPath: //p' .yarnrc.yml)" /usr/local/bin/yarn
+
+COPY package.json yarn.lock tsconfig.json ./
 COPY apps/api ./apps/api/
 COPY apps/web ./apps/web/
+# The CLI isn't built here, but its manifest keeps the lockfile's workspace list intact
+COPY apps/cli/package.json ./apps/cli/
 COPY packages ./packages/
 
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-	corepack enable pnpm && \
-	corepack use pnpm@10.9.0 && \
-	pnpm install && \
-	pnpm --recursive run build && \
-	pnpm --filter @hive/api run build:prod && \
-	mkdir output && \
-	pnpm --filter @hive/api deploy --prod output
+RUN --mount=type=cache,id=yarn,target=/temp/.yarn/cache \
+	yarn install --immutable && \
+	yarn workspace @hive/web run build && \
+	yarn workspace @hive/api run build:prod
+
+# Reinstall with production dependencies only, each app getting its own node_modules
+RUN --mount=type=cache,id=yarn,target=/temp/.yarn/cache \
+	rm -rf node_modules apps/*/node_modules packages/*/node_modules && \
+	YARN_NM_HOISTING_LIMITS=workspaces yarn workspaces focus --production @hive/api @hive/web && \
+	mkdir -p output/api output/ui && \
+	cp -a apps/api/package.json apps/api/db apps/api/static apps/api/dist apps/api/node_modules output/api/ && \
+	cp -a apps/web/package.json apps/web/dist apps/web/node_modules output/ui/
 
 ## App ##
 FROM base AS app
 
+LABEL org.opencontainers.image.authors="killbasa <git@killbasa.com>"
 LABEL org.opencontainers.image.source=https://github.com/killbasa/hive
 LABEL org.opencontainers.image.licenses=AGPL-3.0-or-later
 
 ENV NODE_ENV=production
+ENV IS_CONTAINER=true
 ENV PATH=/hive/bin:$PATH
 
 RUN adduser --system --uid 1001 hive && \

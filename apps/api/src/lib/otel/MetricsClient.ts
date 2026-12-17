@@ -1,8 +1,15 @@
-import { HiveGauges } from './Gauges.js';
+import {
+	PrometheusExporter,
+	PrometheusSerializer,
+} from '@opentelemetry/exporter-prometheus';
+import { resourceFromAttributes } from '@opentelemetry/resources';
+import { MeterProvider } from '@opentelemetry/sdk-metrics';
+import {
+	ATTR_SERVICE_NAME,
+	ATTR_SERVICE_VERSION,
+} from '@opentelemetry/semantic-conventions';
 import { server } from '../../server.js';
-import { PrometheusExporter, PrometheusSerializer } from '@opentelemetry/exporter-prometheus';
-import { metrics, resources } from '@opentelemetry/sdk-node';
-import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
+import { HiveGauges } from './Gauges.js';
 import type { Meter } from '@opentelemetry/api';
 
 export class HiveMetrics {
@@ -10,7 +17,7 @@ export class HiveMetrics {
 
 	private readonly exporter: PrometheusExporter;
 	private readonly serializer: PrometheusSerializer;
-	private readonly provider: metrics.MeterProvider;
+	private readonly provider: MeterProvider;
 
 	public constructor() {
 		this.exporter = new PrometheusExporter({
@@ -19,8 +26,8 @@ export class HiveMetrics {
 
 		this.serializer = new PrometheusSerializer();
 
-		this.provider = new metrics.MeterProvider({
-			resource: resources.resourceFromAttributes({
+		this.provider = new MeterProvider({
+			resource: resourceFromAttributes({
 				[ATTR_SERVICE_NAME]: 'hive',
 				[ATTR_SERVICE_VERSION]: server.config.server.version,
 			}),
@@ -44,5 +51,6 @@ export class HiveMetrics {
 		return this.serializer.serialize(data.resourceMetrics);
 	}
 
-	public static readonly contentType = 'text/plain; version=0.0.4; charset=utf-8';
+	public static readonly contentType =
+		'text/plain; version=0.0.4; charset=utf-8';
 }

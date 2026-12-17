@@ -11,12 +11,11 @@ type JobsIds = (typeof RepeatJobIds)[keyof typeof RepeatJobIds];
 const jobKeys = new Map<JobsIds, string>();
 
 export async function initRepeatTasks(): Promise<void> {
-	await server.tasks.internal.add(
+	await server.tasks.internal.upsertJobScheduler(
 		RepeatJobIds.SyncVideoStatus, //
-		{ page: 0 },
 		{
 			jobId: RepeatJobIds.SyncVideoStatus,
-			repeat: { pattern: '0 */30 * * * *' },
+			pattern: '0 */30 * * * *',
 		},
 	);
 
@@ -33,10 +32,13 @@ export async function initRepeatTasks(): Promise<void> {
 	]);
 }
 
-export async function setRepeatJob(id: JobsIds, pattern: string | null): Promise<void> {
+export async function setRepeatJob(
+	id: JobsIds,
+	pattern: string | null,
+): Promise<void> {
 	const jobKey = jobKeys.get(id);
 	if (jobKey) {
-		await server.tasks.internal.removeRepeatableByKey(jobKey);
+		await server.tasks.internal.removeJobScheduler(jobKey);
 	}
 
 	if (pattern === null || pattern === '') {
@@ -45,12 +47,11 @@ export async function setRepeatJob(id: JobsIds, pattern: string | null): Promise
 		return;
 	}
 
-	const job = await server.tasks.internal.add(
+	const job = await server.tasks.internal.upsertJobScheduler(
 		id, //
-		undefined,
 		{
 			jobId: id,
-			repeat: { pattern },
+			pattern,
 		},
 	);
 

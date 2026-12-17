@@ -1,8 +1,8 @@
+import { Worker } from 'bullmq';
 import { scanAllChannels } from '../../plugins/videos/utils.js';
 import { server } from '../../server.js';
 import { downloadPendingVideos } from '../handlers/downloadPending.js';
 import { handleVideoStatus } from '../handlers/videoStatus.js';
-import { Worker } from 'bullmq';
 
 let internal: Worker;
 
@@ -29,13 +29,14 @@ export async function initInternalWorker(): Promise<void> {
 						}
 						return;
 					}
+					default: {
+						throw new Error(`Unknown task: ${task.name}`);
+					}
 				}
 			} catch (err) {
-				// TODO improve error message
 				server.log.error(err);
+				throw err;
 			}
-
-			throw new Error(`Unknown task: ${task.name}`);
 		},
 		{
 			connection: {

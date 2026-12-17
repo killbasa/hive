@@ -1,5 +1,5 @@
-import { client } from '$lib/client';
-import { getNumberParam, getStringParam } from '$lib/navigation';
+import { client } from '#lib/client.js';
+import { getNumberParam, getStringParam } from '#lib/navigation.js';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ fetch, url, params }) => {

@@ -1,20 +1,21 @@
-import { isDev, isTesting } from './lib/constants.js';
-import { HiveMetrics } from './lib/otel/MetricsClient.js';
-import { authHandler } from './plugins/auth/handler.js';
-import { HiveNotifier } from './plugins/notifications/emitter.js';
-import { HiveSettings } from './plugins/settings/service.js';
-import { loadConfig } from './lib/config.js';
 import FastifyCookie from '@fastify/cookie';
 import FastifyCors from '@fastify/cors';
 import FastifyHelmet from '@fastify/helmet';
-import FastifyJwt from '@fastify/jwt';
+import FastifySession from '@fastify/session';
 import FastifySwagger from '@fastify/swagger';
 import { TypeBoxValidatorCompiler } from '@fastify/type-provider-typebox';
 import FastifyWebsocket from '@fastify/websocket';
 import { Queue } from 'bullmq';
 import Fastify from 'fastify';
-import type { QueueOptions } from 'bullmq';
+import { loadConfig } from './lib/config.js';
+import { isDev, isTesting } from './lib/constants.js';
+import { HiveMetrics } from './lib/otel/MetricsClient.js';
+import { sessionCookie } from './plugins/auth/cookies.js';
+import { authHandler } from './plugins/auth/handler.js';
+import { HiveNotifier } from './plugins/notifications/emitter.js';
+import { HiveSettings } from './plugins/settings/service.js';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
+import type { QueueOptions } from 'bullmq';
 import type { FastifyInstance, LogLevel } from 'fastify';
 
 export async function buildServer(): Promise<FastifyInstance> {
@@ -28,7 +29,6 @@ export async function buildServer(): Promise<FastifyInstance> {
 	}
 
 	const server = Fastify({
-		ignoreTrailingSlash: true,
 		disableRequestLogging: !isDev,
 		logger: {
 			level,
@@ -40,6 +40,9 @@ export async function buildServer(): Promise<FastifyInstance> {
 					ignore: 'pid,hostname',
 				},
 			},
+		},
+		routerOptions: {
+			ignoreTrailingSlash: true,
 		},
 	})
 		.withTypeProvider<TypeBoxTypeProvider>()
@@ -54,12 +57,11 @@ export async function buildServer(): Promise<FastifyInstance> {
 	await registerSwagger(server);
 
 	await server.register(FastifyCookie);
-	await server.register(FastifyJwt, {
+	await server.register(FastifySession, {
 		secret: config.auth.secret,
-		cookie: {
-			cookieName: config.auth.cookie,
-			signed: false,
-		},
+		saveUninitialized: false,
+		cookieName: config.auth.cookie,
+		cookie: sessionCookie,
 	});
 
 	await server.register(FastifyCors, {
@@ -151,7 +153,10 @@ export async function registerSwagger(server: FastifyInstance): Promise<void> {
 				description: 'Hive API',
 			},
 			tags: [
-				{ name: 'Core', description: 'End-points related to the server itself' },
+				{
+					name: 'Core',
+					description: 'End-points related to the server itself',
+				},
 				{ name: 'OpenAPI', description: 'OpenAPI related endpoints' },
 				{ name: 'Auth', description: 'Authentication related end-points' },
 				{ name: 'Users', description: 'User related end-points' },

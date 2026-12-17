@@ -1,5 +1,5 @@
-import { parseDurationString } from './parseDurationString.js';
 import { Time } from '../enums.js';
+import { parseDurationString } from './parseDurationString.js';
 
 describe('parseDurationString', () => {
 	test('valid', () => {
